@@ -1,0 +1,166 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c24"><title>大老二・步步高升</title><style>
+:root{font-family:Inter,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:#ebf1e9;background:#0b1d19;--gold:#e9c681;--muted:#a4b9af;--line:#ffffff16;--card:#fffdf5}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#18322a,#091a17 75%)}button,select{font:inherit;cursor:pointer;border-radius:8px;color:inherit}button{transition:background .15s,transform .15s;border:1px solid transparent;white-space:nowrap}button:focus-visible,select:focus-visible{outline:3px solid #ffe4a2;outline-offset:3px}button:disabled{opacity:.36;cursor:not-allowed;transform:none}button:not(:disabled):active{transform:translateY(2px)}.top{max-width:1450px;margin:auto;padding:18px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px}.brandmark{width:48px;height:48px;border:1px solid #dfc081;border-radius:13px;display:grid;place-items:center;font-size:33px;color:var(--gold);background:#e9c68114}.brand h1{font-size:25px;letter-spacing:.045em;margin:0;font-weight:850;white-space:nowrap}.brand h1 span{font-size:18px;color:var(--gold)}.brand p{margin:3px 0 0;color:var(--muted);font-size:13px;letter-spacing:.08em}.top-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.setting{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}.setting select{background:#213e35;border:1px solid #ffffff28;padding:9px 10px;color:#fff}.quiet{background:#ffffff08;border:1px solid #ffffff20;padding:9px 12px;font-size:14px}.quiet:not(:disabled):hover,.secondary:not(:disabled):hover{background:#ffffff1e}.gold{background:linear-gradient(135deg,#f3d598,#d9ad60);color:#31250f;font-weight:800;border:1px solid #f6dba0;box-shadow:0 3px 10px #0003;padding:12px 26px}.gold:not(:disabled):hover{background:#ffe0a2}.gold.small{padding:9px 15px;font-size:14px}main{max-width:1370px;margin:auto;padding:16px 30px}.scoreboard{display:flex;align-items:center;gap:0;border:1px solid var(--line);background:#142a24;border-radius:12px;padding:12px 18px;margin-bottom:15px}.metric{flex:1;display:flex;gap:10px;align-items:center;justify-content:center;border-right:1px solid var(--line)}.metric span{font-size:14px;color:var(--muted)}.metric b{font-size:22px;font-variant-numeric:tabular-nums;color:#f7db9c}.metric:nth-of-type(5){border:0}.reset-stats{font-size:12px;color:var(--muted)}.table{padding:10px;background:linear-gradient(145deg,#836240,#483c27 38%,#735c36 67%,#413521);border:1px solid #ac8950;border-radius:32px;box-shadow:0 10px 28px #0007,inset 0 0 0 3px #2d271d}.felt{position:relative;isolation:isolate;min-height:570px;height:calc(100vh - 232px);max-height:710px;border-radius:24px;background:radial-gradient(ellipse at 50% 40%,#26694c,#175139 60%,#103b2e);box-shadow:inset 0 0 46px #0006;overflow:hidden;border:1px solid #0c2c23}.felt:before{content:"";position:absolute;inset:0;opacity:.15;pointer-events:none;background-image:repeating-linear-gradient(45deg,transparent 0px,transparent 2px,#123b2d 3px,#123b2d 4px);z-index:-1}.tableline{position:absolute;inset:19px 22px 188px;border:1px solid #d5bb7640;border-radius:35%;pointer-events:none}.table-label{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font-size:65px;letter-spacing:.1em;color:#d1ac6a0b;white-space:nowrap;pointer-events:none}.opponent{position:absolute;display:flex;align-items:center;flex-direction:column;gap:8px;width:170px;z-index:1}.north{top:22px;left:50%;transform:translateX(-50%)}.west{top:32%;left:25px}.east{top:32%;right:25px}.op-info{display:flex;align-items:center;gap:9px;border:1px solid #ffffff20;background:#092c239c;padding:7px 10px;border-radius:12px;min-width:135px;justify-content:flex-start;position:relative}.op-info.active{border-color:#eacf8b;box-shadow:0 0 15px #f6d28245}.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:#b58c54;color:#302517;font-weight:800;flex-shrink:0}.opponent:nth-of-type(4) .avatar{background:#bd8a8f;color:#4b2530}.opponent:nth-of-type(5) .avatar{background:#80a5b3;color:#163e4c}.op-info b{display:block;font-size:15px}.count{display:block;font-size:13px;color:#b9cfc3;margin-top:2px}.backs{display:flex;justify-content:center;min-height:41px;padding-right:0}.back{height:42px;width:29px;background:repeating-linear-gradient(45deg,#214a6d 0,#214a6d 3px,#365e7e 3px,#365e7e 5px);border:2px solid #f4e9ce;border-radius:4px;box-shadow:1px 2px 4px #001a13a0;margin-left:-12px;display:grid;place-items:center;color:#a5c0d4;font-size:13px}.back:first-child{margin-left:0}.op-action{font-size:13px;padding:3px 12px;border-radius:20px;color:#f5d998;background:#081c1880;min-height:23px}.op-action:empty{visibility:hidden}.middle{position:absolute;top:27%;left:50%;transform:translateX(-50%);width:min(55%,540px);text-align:center;display:flex;align-items:center;flex-direction:column;gap:8px}.round{font-size:13px;letter-spacing:.08em;color:#c4d7ce}.play-label{font-size:15px;color:#ffe3a0;min-height:23px;font-weight:700}.played{display:flex;align-items:center;justify-content:center;gap:7px;height:103px;min-width:220px}.empty-play{border:1px dashed #ebd29453;border-radius:9px;color:#c6d9cd;font-size:14px;width:min(100%,280px);padding:26px 12px;line-height:1.6}.message{font-size:16px;font-weight:650;min-height:24px;color:#f1e3bc;line-height:1.4}.message.error{color:#ffd0bd}.player{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#07291bd1 24%,#092c22 100%);padding:13px 25px 15px;display:flex;flex-direction:column;gap:9px}.playerbar,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px}.me{display:flex;align-items:center;gap:10px}.self{background:#e6c47e}.me b{font-size:15px}.turn-label{margin-left:8px;font-size:13px;color:#ffe0a0;font-weight:800}.sortgroup{display:flex;gap:7px}.sortgroup .quiet{padding:6px 10px;font-size:13px;background:#06261e60}.hand{height:125px;display:flex;align-items:flex-end;justify-content:center;gap:5px;padding-top:15px;perspective:900px}.playing{width:clamp(44px,6.9vw,78px);height:110px;background:linear-gradient(140deg,#fffefa,#f2efe3);color:#17211d;border:1px solid #cfd1c6;border-radius:8px;box-shadow:0 4px 7px #0006;position:relative;flex-shrink:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;font-family:Georgia,"Times New Roman",serif;user-select:none}.playing.red{color:#ba2838}.playing .corner{font-size:19px;position:absolute;top:5px;left:6px;font-weight:bold;line-height:.95;text-align:center;display:flex;flex-direction:column}.playing .corner.bottom{left:auto;top:auto;right:6px;bottom:5px;transform:rotate(180deg)}.playing .pip{font-size:37px;line-height:1}.playing .corner small{font-size:14px}.hand .playing:hover:not(:disabled){transform:translateY(-7px);border-color:#f4ca79}.hand .playing.selected{transform:translateY(-15px);border:2px solid #e6bb62;box-shadow:0 0 0 2px #ffe4a090,0 7px 12px #0006;background:#fff9e5}.hand .playing:disabled{opacity:1;cursor:default}.played .playing{width:67px;height:96px;animation:deal .24s ease-out both}.played .pip{font-size:31px}.played .corner{font-size:17px}.played .corner small{font-size:12px}@keyframes deal{from{opacity:0;transform:translateY(-18px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}.actionbuttons{display:flex;gap:9px}.actionbuttons button{min-width:90px}.secondary{background:#1c4c3b;border:1px solid #ffffff38;padding:11px 24px;font-weight:700}.selection{font-size:14px;color:#bdd1c6}.selection.valid{color:#f6d997;font-weight:700}.history{margin-top:13px;display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:#132923;padding:12px 15px;border-radius:10px}.history-title{font-size:14px;color:#d6e3db;font-weight:700;flex-shrink:0}.history-list{display:flex;gap:8px;overflow:auto;color:var(--muted);font-size:13px;white-space:nowrap;align-items:center}.history-list span{background:#ffffff08;border-radius:5px;padding:4px 8px}footer{text-align:center;font-size:12px;color:#8aa298;margin:14px 0}footer span{color:#ccb37d}dialog{color:#edf3e9;background:#18382e;border:1px solid #cbb47b83;border-radius:18px;padding:26px;max-width:min(90vw,560px);box-shadow:0 16px 80px #0008}dialog::backdrop{background:#061611b7;backdrop-filter:blur(3px)}dialog h2{margin:0 0 14px;color:#f3d7a1}dialog p{line-height:1.7;color:#d0e1d6}dialog h3{margin:19px 0 6px;font-size:17px;color:#e5c982}.dialoghead{display:flex;justify-content:space-between;align-items:center;gap:24px}.dialoghead h2{margin:0}.rulebody{max-height:65vh;overflow:auto;padding-right:7px}.rulebody p{margin:4px 0;font-size:15px}#endDialog{text-align:center;min-width:300px}#endDialog button{width:100%;margin-top:8px}.result-icon{font-size:70px;color:#efd18a}.dialog-actions{display:flex;justify-content:flex-end;gap:8px}@media(max-width:850px){.top{padding:13px 15px;flex-wrap:wrap;gap:10px}.top-controls{justify-content:flex-start}.brand h1{font-size:22px}main{padding:10px}.metric{flex-direction:column;gap:1px}.metric span{font-size:12px}.metric b{font-size:19px}.scoreboard{padding:9px 6px}.reset-stats{display:none}.felt{height:630px;min-height:600px}.opponent{width:106px}.west{left:3px}.east{right:3px}.op-info{min-width:0;gap:5px;padding:5px}.avatar{width:28px;height:28px;font-size:14px}.op-info b{font-size:13px}.backs .back{width:22px;height:33px;margin-left:-14px}.backs .back:first-child{margin-left:0}.middle{width:54%;top:28%}.played{gap:3px;min-width:0;width:100%}.played .playing{width:47px;height:75px}.played .pip{font-size:25px}.played .corner{font-size:13px;left:3px;top:3px}.played .corner.bottom{right:3px;bottom:3px}.played .corner small{font-size:10px}.player{padding:10px 8px 12px}.hand{gap:2px;height:105px}.hand .playing{min-width:0;width:calc((100% - 24px)/13);max-width:65px;height:88px}.hand .corner{font-size:14px;left:3px;top:5px}.hand .corner.bottom{right:3px;bottom:5px}.hand .corner small{font-size:11px}.hand .pip{font-size:25px}.table{padding:6px;border-radius:23px}.felt{border-radius:18px}.actions{flex-wrap:wrap}.actionbuttons{margin-left:auto}.actionbuttons button{min-width:68px;padding:10px 15px}.selection{font-size:12px}.sortgroup .quiet{font-size:12px;padding:5px}.turn-label{font-size:12px;margin-left:0}.tableline{inset:15px 10px 187px}.message{font-size:14px}.brandmark{height:40px;width:40px}.top-controls{gap:6px}.top-controls button,.setting{font-size:12px}.top-controls button,.setting select{padding:7px 8px}}@media(max-width:440px){.felt{height:610px}.hand{justify-content:flex-start;gap:0;overflow-x:auto;overflow-y:hidden;padding-top:18px;align-items:center}.hand .playing{width:37px;min-width:37px;height:77px;margin-right:-8px}.hand .playing:last-child{margin-right:0}.hand .playing.selected{transform:translateY(-10px)}.hand .playing .pip{font-size:22px}.opponent{width:85px}.west{left:0}.east{right:0}.op-info .avatar{display:none}.middle{width:54%}.played .playing{width:36px;height:62px}.played .pip{font-size:19px}.played .corner.bottom{display:none}.turn-label{display:none}.scoreboard .metric span{font-size:11px}.actionbuttons{width:100%;justify-content:flex-end}.actionbuttons button{flex:1}.playerbar{gap:3px}.table-label{font-size:35px}.north{top:20px}.message{font-size:13px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-width:851px){.west .back,.east .back{margin-left:-18px}.west .back:first-child,.east .back:first-child{margin-left:0}}
+
+</style></head><body>
+<header class="top"><div class="brand"><div class="brandmark">♠</div><div><h1>大老二<span>・步步高升</span></h1><p>台灣經典撲克牌</p></div></div><div class="top-controls"><label class="setting">難易度 <select id="difficulty"><option value="easy">簡單</option><option value="normal" selected>普通</option><option value="hard">困難</option></select></label><button id="sound" class="quiet" aria-pressed="true">♪ 音效開啟</button><button id="rules" class="quiet">遊戲規則</button><button id="new" class="gold small">重新開局</button></div></header>
+<main><section class="scoreboard"><div class="metric"><span>遊戲場次</span><b id="games">0</b></div><div class="metric"><span>獲勝場次</span><b id="wins">0</b></div><div class="metric"><span>勝率</span><b id="rate">—</b></div><div class="metric"><span>目前連勝</span><b id="streak">0</b></div><div class="metric"><span>最高連勝</span><b id="best">0</b></div><button class="quiet reset-stats" id="resetStats">清除戰績</button></section>
+<section class="table" aria-label="牌桌">
+<div class="felt"><div class="tableline"></div><div class="table-label">♣ ◆ ♠ ♥</div>
+<div class="opponent north" id="p2"></div><div class="opponent west" id="p3"></div><div class="opponent east" id="p1"></div>
+<div class="middle"><div id="round" class="round">第 1 輪</div><div class="play-label" id="playLabel"></div><div id="played" class="played"></div><div class="message" id="message" role="status" aria-live="polite"></div></div>
+<div class="player"><div class="playerbar"><div class="me"><span class="avatar self">你</span><div><b>你的手牌</b><span id="myCount" class="count"></span></div><span id="turnLabel" class="turn-label"></span></div><div class="sortgroup"><button id="sort" class="quiet">點數理牌</button><button id="clear" class="quiet">取消選取</button></div></div><div id="hand" class="hand" aria-label="你的手牌"></div><div class="actions"><div class="selection" id="selection">點選手牌以出牌</div><div class="actionbuttons"><button id="hint" class="secondary">提示</button><button id="pass" class="secondary">PASS</button><button id="play" class="gold">出牌</button></div></div></div>
+</div></section>
+<section class="history"><div class="history-title">出牌紀錄</div><div id="history" class="history-list"></div></section><footer>大老二・步步高升 <span>V1.1</span> · 戰績儲存在此瀏覽器</footer></main>
+<dialog id="ruleDialog"><div class="dialoghead"><h2>遊戲規則</h2><button id="closeRules" class="quiet">關閉 ✕</button></div><div class="rulebody"><h3>開始與輪流</h3><p>四人各持 13 張牌。持有梅花 3 的玩家先出，首手必須包含梅花 3。依逆時針方向輪流，可出同張數更大的手牌或 PASS。連續三家 PASS 後，由最後出牌者重新領牌。領牌不能 PASS。第一位清空手牌的玩家獲勝。</p><h3>牌的大小</h3><p>3 ＜ 4 ＜ … ＜ J ＜ Q ＜ K ＜ A ＜ 2；梅花 ♣ ＜ 方塊 ♦ ＜ 紅心 ♥ ＜ 黑桃 ♠。</p><h3>合法牌型</h3><p>單張、對子。相同點數時以最大花色比較。不允許單獨出三條；三張同點數的牌可搭配對子組成葫蘆。</p><p>五張牌由小到大：順子 ＜ 同花 ＜ 葫蘆 ＜ 鐵支 ＜ 同花順。順子採 A2345 最小、23456 次之、34567 至 10JQKA 依序增大；不接受 JQKA2、其他跨點數組合。順子同點數比末牌花色；同花逐張比較點數後比花色；葫蘆比三條點數，鐵支比四張點數。</p><h3>操作</h3><p>點選手牌，再按「出牌」。提示可連續點選切換合法組合。理牌可切換點數／花色。空白處點擊可清除選取。難易度立即套用於電腦後續出牌。</p></div></dialog>
+<dialog id="endDialog"><div id="endIcon" class="result-icon">♠</div><h2 id="endTitle"></h2><p id="endSummary"></p><button class="gold" id="again">再玩一局</button><button class="quiet" id="viewResult">查看牌桌</button></dialog>
+<dialog id="restartDialog"><h2>重新開局？</h2><p>這一局尚未結束，不會計入戰績。</p><div class="dialog-actions"><button class="quiet" id="cancelRestart">繼續遊戲</button><button class="gold" id="confirmRestart">重新發牌</button></div></dialog>
+<script>
+const RANKS=['3','4','5','6','7','8','9','10','J','Q','K','A','2'];
+const SUITS=['♣','♦','♥','♠'];
+const rank=c=>Math.floor(c/4);
+const suit=c=>c%4;
+const cardName=c=>SUITS[suit(c)]+RANKS[rank(c)];
+const names=['你','阿哲','小晴','老陳'];
+const types=['單張','對子','順子','同花','葫蘆','鐵支','同花順'];
+function classify(cards){
+ const n=cards.length;if(![1,2,5].includes(n)||new Set(cards).size!==n||cards.some(c=>!Number.isInteger(c)||c<0||c>51))return null;
+ const sorted=[...cards].sort((a,b)=>a-b), groups={};sorted.forEach(c=>(groups[rank(c)]??=[]).push(c));
+ const lists=Object.values(groups), desc=[...sorted].reverse();
+ const result=(type,key)=>({n,type,key,name:types[type]});
+ if(n===1)return result(0,[sorted[0]]);
+ if(n===2)return lists.length===1?result(1,[desc[0]]):null;
+ const flush=sorted.every(c=>suit(c)===suit(sorted[0]));
+ const rs=Object.keys(groups).map(Number);
+ let straight=-1,high=-1;
+ if(rs.length===5){
+   if(rs.join(',')==='0,1,2,11,12'){straight=0;high=groups[2].at(-1);}
+   else if(rs.join(',')==='0,1,2,3,12'){straight=1;high=groups[3].at(-1);}
+   else if(rs[4]<=11&&rs[4]-rs[0]===4){straight=rs[4]-2;high=desc[0];}
+ }
+ if(flush&&straight>=0)return result(6,[straight,suit(high)]);
+ const four=lists.find(g=>g.length===4),three=lists.find(g=>g.length===3);
+ if(four)return result(5,[rank(four[0])]);
+ if(three&&lists.some(g=>g.length===2))return result(4,[rank(three[0])]);
+ if(flush)return result(3,[...desc.map(rank),suit(desc[0])]);
+ if(straight>=0)return result(2,[straight,suit(high)]);
+ return null;
+}
+function compare(a,b){if(a.n!==b.n)return null;if(a.type!==b.type)return a.type-b.type;for(let i=0;i<a.key.length;i++){const d=a.key[i]-b.key[i];if(d)return d;}return 0;}
+function legal(cards,target,opening=false){const p=classify(cards);return !!p&&(!opening||cards.includes(0))&&(!target||(p.n===target.n&&compare(p,target)>0));}
+function allMoves(hand,target=null,opening=false){
+ const moves=[];const sizes=target?[target.n]:[1,2,5];
+ function comb(start,left,arr,mask){if(!left){const p=classify(arr);if(p&&(!opening||arr.includes(0))&&(!target||compare(p,target)>0))moves.push({cards:[...arr],p,mask});return;}
+ for(let i=start;i<=hand.length-left;i++){arr.push(hand[i]);comb(i+1,left-1,arr,mask|(1<<i));arr.pop();}}
+ sizes.forEach(n=>comb(0,n,[],0));return moves;
+}
+function weak(a,b){return a.p.n===b.p.n?compare(a.p,b.p):a.p.n-b.p.n;}
+function choose(hand,target,opening,difficulty='normal',others=[13,13,13],rng=Math.random){
+ const moves=allMoves(hand,target,opening);if(!moves.length)return null;
+ const win=moves.find(m=>m.cards.length===hand.length);if(win)return win.cards;
+ if(difficulty==='easy'){if(target&&rng()<.18)return null;return moves.sort(weak)[Math.floor(rng()*Math.min(4,moves.length))].cards;}
+ const urgent=Math.min(...others)<=2;
+ if(difficulty==='normal'){
+   if(target){moves.sort(weak);return (urgent?moves.at(-1):moves[0]).cards;}
+   moves.sort((a,b)=>b.cards.length-a.cards.length||weak(a,b));return moves[0].cards;
+ }
+ // Find the minimum number of legal groups required to empty a residual hand.
+ const all=allMoves(hand),byIndex=hand.map((_,i)=>all.filter(m=>m.mask&(1<<i))),memo=new Map([[0,0]]),full=(1<<hand.length)-1;
+ function groups(mask){if(memo.has(mask))return memo.get(mask);const i=31-Math.clz32(mask&-mask);let best=hand.length;for(const m of byIndex[i])if((m.mask&mask)===m.mask){best=Math.min(best,1+groups(mask^m.mask));if(best===1)break;}memo.set(mask,best);return best;}
+ function score(m){let high=Math.max(...m.cards);return groups(full^m.mask)*100-m.cards.length*3+(urgent?-high*.7:high*.55)+(m.p.type>=5&&!urgent?8:0);}
+ moves.sort((a,b)=>score(a)-score(b)||weak(a,b));return moves[0].cards;
+}
+function deal(rng=Math.random){
+ const deck=Array.from({length:52},(_,i)=>i);for(let i=51;i>0;i--){const j=Math.floor(rng()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+ const hands=Array.from({length:4},(_,i)=>deck.slice(i*13,i*13+13).sort((a,b)=>a-b));
+ return {hands,turn:hands.findIndex(h=>h.includes(0)),target:null,table:[],last:-1,passes:0,opening:true,winner:null,actions:Array(4).fill(''),log:[],trick:1};
+}
+function act(g,player,cards){
+ if(g.winner!==null||g.turn!==player)return {ok:false,error:'還沒輪到你'};
+ if(!cards.length){
+  if(!g.target)return {ok:false,error:'你是領牌者，不能 PASS'};
+  g.passes++;g.actions[player]='PASS';g.log.unshift(names[player]+' PASS');
+  if(g.passes===3){g.turn=g.last;g.target=null;g.table=[];g.passes=0;g.trick++;g.actions=Array(4).fill('');return {ok:true,reset:true};}
+  g.turn=(player+1)%4;return {ok:true};
+ }
+ if(cards.some(c=>!g.hands[player].includes(c)))return {ok:false,error:'手牌不正確'};
+ if(!legal(cards,g.target,g.opening))return {ok:false,error:g.opening?'首手必須包含梅花 3 且牌型合法':'牌型不符或未大於桌上牌'};
+ const p=classify(cards);g.hands[player]=g.hands[player].filter(c=>!cards.includes(c));g.table=[...cards].sort((a,b)=>a-b);g.target=p;g.last=player;g.opening=false;g.passes=0;g.actions=Array(4).fill('');g.actions[player]=p.name;
+ g.log.unshift(names[player]+' · '+p.name+' '+g.table.map(cardName).join(' '));
+ if(!g.hands[player].length){g.winner=player;return {ok:true,win:true};}
+ g.turn=(player+1)%4;return {ok:true};
+}
+
+
+const $=id=>document.getElementById(id);
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
+let stats=read('bigtwo-stats-v1',{games:0,wins:0,streak:0,best:0}), sound=read('bigtwo-sound-v1',true),difficulty=read('bigtwo-difficulty-v1','normal'),sort=read('bigtwo-sort-v1','rank');
+if(!['easy','normal','hard'].includes(difficulty))difficulty='normal';
+let g,selected=new Set(),timer=null,token=0,hintIndex=0,notice='',error=false,context=null,lastTable='',finished=false;
+$('difficulty').value=difficulty;
+function beep(kind='select'){
+ if(!sound)return;
+ try{
+  context??=new (window.AudioContext||window.webkitAudioContext)();
+  if(context.state==='suspended')context.resume().catch(()=>{});
+  const chords={select:[490],play:[330,495],pass:[190],deal:[230,310,410,520],win:[523,659,784,1047],lose:[392,330,262]};
+  (chords[kind]??chords.select).forEach((f,i)=>{const now=context.currentTime+i*.075,osc=context.createOscillator(),gain=context.createGain();osc.type='triangle';osc.frequency.value=f;gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(.11,now+.012);gain.gain.exponentialRampToValueAtTime(.001,now+.11);osc.connect(gain);gain.connect(context.destination);osc.start(now);osc.stop(now+.115);});
+ }catch{}
+}
+function renderStats(){for(const k of ['games','wins','streak','best'])$(k).textContent=stats[k]??0;$('rate').textContent=stats.games?Math.round(stats.wins/stats.games*100)+'%':'—';}
+function soundLabel(){$('sound').textContent=sound?'♪ 音效開啟':'♪ 音效關閉';$('sound').setAttribute('aria-pressed',String(sound));}
+function cardHTML(c,interactive=false){const s=SUITS[suit(c)],r=RANKS[rank(c)],red=suit(c)===1||suit(c)===2,tag=interactive?'button':'div';return '<'+tag+' class="playing '+(red?'red ':'')+(selected.has(c)&&interactive?'selected':'')+'" '+(interactive?'data-card="'+c+'" aria-pressed="'+selected.has(c)+'" aria-label="'+cardName(c)+'"'+(g.winner!==null||g.turn!==0?' disabled':''):'aria-label="'+cardName(c)+'"')+'><span class="corner">'+r+'<small>'+s+'</small></span><span class="pip">'+s+'</span><span class="corner bottom">'+r+'<small>'+s+'</small></span></'+tag+'>';}
+function render(){
+ for(let i=1;i<4;i++){
+  const n=g.hands[i].length,active=g.turn===i&&g.winner===null;
+  $('p'+i).innerHTML='<div class="op-info '+(active?'active':'')+'"><span class="avatar">'+names[i].slice(-1)+'</span><div><b>'+names[i]+(active?' · 出牌中':'')+'</b><span class="count">剩餘 '+n+' 張</span></div></div><div class="backs" aria-label="'+n+' 張牌">'+Array.from({length:n},()=>'<span class="back">◆</span>').join('')+'</div><div class="op-action">'+(g.actions[i]||'')+'</div>';
+ }
+ $('round').textContent='第 '+g.trick+' 輪';
+ $('playLabel').textContent=g.target?names[g.last]+' · '+g.target.name:g.opening?'梅花 3 優先出牌':names[g.turn]+' 重新領牌';
+ const tableKey=g.table.join(',');
+ if(tableKey!==lastTable||!$('played').innerHTML){$('played').innerHTML=g.table.length?g.table.map(c=>cardHTML(c)).join(''):'<div class="empty-play">'+(g.opening?'首手需包含梅花 3':'新一輪，等待領牌')+'</div>';lastTable=tableKey;}
+ if(!g.table.length)$('played').innerHTML='<div class="empty-play">'+(g.opening?'首手需包含梅花 3':'新一輪，等待領牌')+'</div>';
+ $('message').textContent=notice||(g.winner!==null?names[g.winner]+'獲勝！':g.turn===0?(g.opening?'輪到你！請包含梅花 3':g.target?'輪到你出牌':'輪到你領牌，可自由選擇牌型'):names[g.turn]+' 正在思考…');
+ $('message').classList.toggle('error',error);
+ $('myCount').textContent='剩餘 '+g.hands[0].length+' 張';
+ $('turnLabel').textContent=g.winner!==null?(g.winner===0?'獲勝！':'本局結束'):g.turn===0?'● 輪到你':'等待對手';
+ const hand=[...g.hands[0]].sort(sort==='rank'?(a,b)=>a-b:(a,b)=>suit(a)-suit(b)||rank(a)-rank(b));
+ $('hand').innerHTML=hand.map(c=>cardHTML(c,true)).join('');
+ $('sort').textContent=sort==='rank'?'點數理牌':'花色理牌';
+ const cards=[...selected],p=classify(cards),can=g.turn===0&&g.winner===null,isLegal=can&&legal(cards,g.target,g.opening);
+ let selText=cards.length?'已選 '+cards.length+' 張'+(p?' · '+p.name:' · 牌型不合法'):'點選手牌以出牌';
+ if(p&&!isLegal&&can)selText+=g.opening&&!cards.includes(0)?' · 需含梅花 3':' · 無法壓過桌上牌';
+ $('selection').textContent=selText;$('selection').classList.toggle('valid',isLegal);
+ $('play').disabled=!isLegal;$('pass').disabled=!can||!g.target;$('hint').disabled=!can;$('clear').disabled=!selected.size;
+ $('history').innerHTML=g.log.length?g.log.slice(0,10).map(l=>'<span>'+l+'</span>').join(''):'<span>新局已發牌</span>';
+ renderStats();soundLabel();
+}
+function clearSelection(){selected.clear();hintIndex=0;notice='';error=false;render();}
+function start(){clearTimeout(timer);token++;finished=false;g=deal();selected.clear();hintIndex=0;notice='';error=false;lastTable='';$('played').innerHTML='';if($('endDialog').open)$('endDialog').close();beep('deal');render();schedule();}
+function schedule(){clearTimeout(timer);if(g.winner!==null||g.turn===0)return;const t=token;timer=setTimeout(()=>{if(t!==token||g.winner!==null)return;const player=g.turn;if(player===0)return;const cards=choose(g.hands[player],g.target,g.opening,difficulty,g.hands.filter((_,j)=>j!==player).map(h=>h.length));perform(player,cards??[]);},650+Math.random()*550);}
+function perform(player,cards){
+ const r=act(g,player,cards);if(!r.ok){notice=r.error;error=true;render();return;}
+ selected.clear();hintIndex=0;error=false;notice=r.reset?names[g.turn]+' 取得領牌權':'';
+ beep(cards.length?'play':'pass');render();
+ if(r.win){finish();return;}schedule();
+}
+function finish(){clearTimeout(timer);if(finished)return;finished=true;stats.games++;if(g.winner===0){stats.wins++;stats.streak++;stats.best=Math.max(stats.best,stats.streak);}else stats.streak=0;write('bigtwo-stats-v1',stats);renderStats();beep(g.winner===0?'win':'lose');$('endIcon').textContent=g.winner===0?'♛':'♠';$('endTitle').textContent=g.winner===0?'恭喜你獲勝！':names[g.winner]+' 拿下本局';$('endSummary').textContent=names.map((n,i)=>n+' '+g.hands[i].length+' 張').join('　');if($('restartDialog').open)$('restartDialog').close();if(!$('ruleDialog').open)$('endDialog').showModal();}
+$('hand').addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(!b||b.disabled)return;const c=Number(b.dataset.card);selected.has(c)?selected.delete(c):selected.add(c);hintIndex=0;notice='';error=false;beep();render();});
+$('play').onclick=()=>perform(0,[...selected]);$('pass').onclick=()=>perform(0,[]);
+$('hint').onclick=()=>{let m=allMoves(g.hands[0],g.target,g.opening);if(!m.length){notice='沒有可壓過桌上牌的組合，請 PASS';error=false;selected.clear();render();return;}
+ m.sort((a,b)=>g.target?weak(a,b):b.cards.length-a.cards.length||weak(a,b));const idx=hintIndex++%m.length;selected=new Set(m[idx].cards);notice='提示 '+(idx+1)+' / '+m.length+' · '+m[idx].p.name;error=false;beep();render();};
+$('clear').onclick=clearSelection;
+$('sort').onclick=()=>{sort=sort==='rank'?'suit':'rank';write('bigtwo-sort-v1',sort);render();};
+$('difficulty').onchange=e=>{difficulty=e.target.value;write('bigtwo-difficulty-v1',difficulty);};
+$('sound').onclick=()=>{sound=!sound;write('bigtwo-sound-v1',sound);soundLabel();if(sound)beep();};
+$('rules').onclick=()=>$('ruleDialog').showModal();$('closeRules').onclick=()=>$('ruleDialog').close();$('ruleDialog').addEventListener('close',()=>{if(g.winner!==null&&finished&&!$('endDialog').open)$('endDialog').showModal();});
+$('new').onclick=()=>{if(g.winner===null&&g.log.length)$('restartDialog').showModal();else start();};$('cancelRestart').onclick=()=>$('restartDialog').close();$('confirmRestart').onclick=()=>{$('restartDialog').close();start();};
+$('again').onclick=start;$('viewResult').onclick=()=>$('endDialog').close();
+$('resetStats').onclick=()=>{if(confirm('確定清除所有戰績？')){stats={games:0,wins:0,streak:0,best:0};write('bigtwo-stats-v1',stats);renderStats();}};
+document.addEventListener('click',e=>{if(selected.size&&!e.target.closest('button, select, dialog, label, .hand'))clearSelection();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selected.size&&!document.querySelector('dialog[open]'))clearSelection();});
+document.addEventListener('pointerdown',()=>{if(sound&&context?.state==='suspended')context.resume().catch(()=>{});},{passive:true});
+start();
+
+</script></body></html>
