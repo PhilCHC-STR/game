@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>象棋－暗棋 (人機對戰)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --board-line: #4d321c;
+      --piece-red: #b91c1c;
+      --piece-black: #1c1917;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(217, 179, 124, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 100%, rgba(180, 120, 60, 0.14), transparent 50%),
+        linear-gradient(160deg, #2a1c14 0%, #1c120d 55%, #261810 100%);
+      color: #f5ece0;
+      overflow-x: hidden;
+    }
+
+    .serif-tc {
+      font-family: 'Noto Serif TC', 'PMingLiU', 'Songti TC', serif;
+    }
+
+    .safe-area {
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      padding-left: max(8px, env(safe-area-inset-left));
+      padding-right: max(8px, env(safe-area-inset-right));
+    }
+
+    /* 木質棋盤外框 */
+    .board-frame {
+      background:
+        repeating-linear-gradient(
+          92deg,
+          rgba(70, 42, 20, 0.08) 0px,
+          rgba(70, 42, 20, 0.08) 2px,
+          transparent 2px,
+          transparent 14px
+        ),
+        linear-gradient(145deg, #6b4426 0%, #4b2e18 45%, #3a2312 100%);
+      border: 2px solid #8c6239;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.55),
+        inset 0 2px 6px rgba(255, 224, 178, 0.25),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.45);
+      border-radius: 18px;
+      padding: clamp(6px, 1.8vw, 12px);
+      transition: width 0.2s ease;
+    }
+
+    .board-frame.portrait {
+      width: min(95vw, 440px);
+    }
+
+    .board-frame.landscape {
+      width: min(96vw, 720px);
+    }
+
+    .board-surface {
+      background:
+        repeating-linear-gradient(
+          2deg,
+          rgba(120, 74, 32, 0.07) 0px,
+          rgba(120, 74, 32, 0.07) 1px,
+          transparent 1px,
+          transparent 9px
+        ),
+        repeating-linear-gradient(
+          -1deg,
+          rgba(255, 240, 210, 0.08) 0px,
+          rgba(255, 240, 210, 0.08) 2px,
+          transparent 2px,
+          transparent 18px
+        ),
+        radial-gradient(circle at 50% 45%, #e6c692 0%, #d4ab6f 65%, #c29556 100%);
+      border: 2px solid var(--board-line);
+      border-radius: 8px;
+      box-shadow: inset 0 0 18px rgba(77, 50, 28, 0.35);
+      display: grid;
+      gap: 0;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .board-surface.portrait {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .board-surface.landscape {
+      grid-template-columns: repeat(8, 1fr);
+    }
+
+    .board-cell {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-right: 1px solid rgba(77, 50, 28, 0.65);
+      border-bottom: 1px solid rgba(77, 50, 28, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .board-cell.no-right { border-right: none; }
+    .board-cell.no-bottom { border-bottom: none; }
+
+    .board-cell:hover {
+      background-color: rgba(255, 244, 214, 0.16);
+    }
+
+    .board-cell.last-from {
+      background: rgba(245, 198, 78, 0.22);
+    }
+
+    .board-cell.last-to {
+      background: rgba(245, 198, 78, 0.38);
+      box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.72);
+    }
+
+    .board-cell.move-target::after {
+      content: '';
+      width: 34%;
+      height: 34%;
+      border-radius: 9999px;
+      background: rgba(22, 163, 74, 0.76);
+      border: 2px solid rgba(220, 252, 231, 0.92);
+      box-shadow: 0 0 10px rgba(22, 163, 74, 0.6);
+      pointer-events: none;
+      animation: popIn 0.15s ease-out;
+    }
+
+    .board-cell.capture-target::before {
+      content: '';
+      position: absolute;
+      inset: 4%;
+      border-radius: 9999px;
+      border: 3px solid #ef4444;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.85), inset 0 0 8px rgba(239, 68, 68, 0.45);
+      pointer-events: none;
+      z-index: 20;
+      animation: pulseRed 1.05s infinite ease-in-out;
+    }
+
+    @keyframes pulseRed {
+      0%, 100% { transform: scale(0.97); opacity: 0.95; }
+      50% { transform: scale(1.03); opacity: 0.55; }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes pieceFlip {
+      0% { transform: scale(0.84) rotateY(90deg); opacity: 0.7; }
+      60% { transform: scale(1.08) rotateY(0deg); opacity: 1; }
+      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    }
+
+    .chess-piece {
+      position: relative;
+      width: 86%;
+      height: 86%;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      z-index: 10;
+    }
+
+    .chess-piece.just-flipped {
+      animation: pieceFlip 0.28s ease-out;
+    }
+
+    .chess-piece.face-down {
+      background: radial-gradient(circle at 32% 28%, #4a785d 0%, #2f4f3e 55%, #1d3327 100%);
+      border: 2px solid #8ca894;
+      box-shadow:
+        0 4px 0 #182b21,
+        0 6px 10px rgba(0, 0, 0, 0.45),
+        inset 0 2px 3px rgba(255, 255, 255, 0.22);
+    }
+
+    .chess-piece.face-down::after {
+      content: '';
+      width: 72%;
+      height: 72%;
+      border-radius: 9999px;
+      border: 1.5px dashed rgba(215, 232, 218, 0.48);
+      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .chess-piece.face-up {
+      background: radial-gradient(circle at 32% 26%, #fffaf0 0%, #f5e6c8 62%, #e2c595 100%);
+      border: 2px solid #b58d58;
+      box-shadow:
+        0 4px 0 #8d683b,
+        0 6px 11px rgba(0, 0, 0, 0.42),
+        inset 0 2px 3px rgba(255, 255, 255, 0.8);
+    }
+
+    .chess-piece.face-up::after {
+      content: '';
+      position: absolute;
+      inset: 8.5%;
+      border-radius: 9999px;
+      border: 1.5px solid currentColor;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .chess-piece.red { color: var(--piece-red); }
+    .chess-piece.black { color: var(--piece-black); }
+
+    .chess-char {
+      font-family: 'Noto Serif TC', 'PMingLiU', serif;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+      transform: translateY(-1px);
+    }
+
+    .board-surface.portrait .chess-char {
+      font-size: clamp(28px, 9.2vw, 44px);
+    }
+
+    .board-surface.landscape .chess-char {
+      font-size: clamp(20px, 4.6vw, 36px);
+    }
+
+    .chess-piece.selected {
+      transform: translateY(-4px) scale(1.06);
+      box-shadow:
+        0 0 0 3px #fbbf24,
+        0 0 16px rgba(251, 191, 36, 0.9),
+        0 8px 14px rgba(0, 0, 0, 0.5);
+      z-index: 25;
+    }
+
+    .captured-chip {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 25%, #fff8eb, #e8cfa3);
+      border: 1px solid #b58d58;
+      box-shadow: 0 1.5px 0 #7f5d34;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .captured-chip.red { color: var(--piece-red); }
+    .captured-chip.black { color: var(--piece-black); }
+
+    .option-btn {
+      background: rgba(28, 18, 13, 0.65);
+      border: 1.5px solid rgba(180, 128, 72, 0.45);
+      color: #f3e5d0;
+      transition: all 0.15s ease;
+    }
+    .option-btn:hover {
+      border-color: rgba(235, 185, 110, 0.8);
+      background: rgba(65, 42, 26, 0.75);
+    }
+    .option-btn.active {
+      background: linear-gradient(180deg, #d99b43 0%, #b57322 100%);
+      color: #fffaf0;
+      border-color: #f6cf88;
+      box-shadow: 0 0 12px rgba(217, 155, 67, 0.45);
+      font-weight: 700;
+    }
+
+    .btn-wood {
+      background: linear-gradient(180deg, #8b5a34 0%, #684021 100%);
+      border: 1px solid #b58557;
+      box-shadow: 0 2px 0 #3d2412, 0 4px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn-wood:hover:not(:disabled) { filter: brightness(1.1); }
+    .btn-wood:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #3d2412;
+    }
+    .btn-wood-accent {
+      background: linear-gradient(180deg, #c98632 0%, #995d16 100%);
+      border: 1px solid #f3c87d;
+      box-shadow: 0 2px 0 #5a3408, 0 4px 12px rgba(201, 134, 50, 0.35);
+    }
+  </style>
+</head>
+<body class="safe-area flex flex-col items-center justify-center">
+
+  <!-- ==================== 主畫面 (Main Menu) ==================== -->
+  <section id="mainMenu" class="w-full max-w-md mx-auto px-2 py-4 flex flex-col items-center justify-center min-h-[85dvh]">
+    <div class="w-full bg-stone-900/80 backdrop-blur-md border-2 border-amber-700/60 rounded-3xl p-6 shadow-2xl flex flex-col items-center gap-5">
+      <div class="flex flex-col items-center text-center gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-amber-50 to-amber-300 border-2 border-amber-700 shadow-lg flex items-center justify-center">
+            <span class="serif-tc font-black text-red-700 text-3xl leading-none">帥</span>
+          </div>
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-amber-50 to-amber-300 border-2 border-amber-700 shadow-lg flex items-center justify-center">
+            <span class="serif-tc font-black text-stone-900 text-3xl leading-none">將</span>
+          </div>
+        </div>
+        <h1 class="serif-tc text-3xl sm:text-4xl font-black tracking-widest text-amber-100 mt-1">象棋－暗棋</h1>
+        <p class="text-xs sm:text-sm text-amber-200/80 tracking-wide">人機對戰 · 一般規則 · 不可連吃</p>
+      </div>
+
+      <!-- 難度選擇 -->
+      <div class="w-full flex flex-col gap-2">
+        <div class="text-xs font-bold text-amber-200/90 tracking-wider px-1">電腦難度</div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button data-diff="easy" class="option-btn diff-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm">簡單</button>
+          <button data-diff="normal" class="option-btn diff-btn active py-2.5 px-1 rounded-xl text-xs sm:text-sm">普通</button>
+          <button data-diff="hard" class="option-btn diff-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm">困難</button>
+          <button data-diff="expert" class="option-btn diff-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm">專家</button>
+        </div>
+      </div>
+
+      <!-- 棋盤方向選擇 -->
+      <div class="w-full flex flex-col gap-2">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-bold text-amber-200/90 tracking-wider">棋盤方向</span>
+          <span class="text-[11px] text-amber-300/75">對局中也可隨時切換</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button data-orient="auto" class="option-btn orient-btn active py-2.5 px-1.5 rounded-xl text-xs sm:text-sm flex flex-col items-center gap-0.5">
+            <span>自動</span>
+            <span class="text-[10px] opacity-80">依螢幕調整</span>
+          </button>
+          <button data-orient="portrait" class="option-btn orient-btn py-2.5 px-1.5 rounded-xl text-xs sm:text-sm flex flex-col items-center gap-0.5">
+            <span>直式</span>
+            <span class="text-[10px] opacity-80">4 × 8 手機</span>
+          </button>
+          <button data-orient="landscape" class="option-btn orient-btn py-2.5 px-1.5 rounded-xl text-xs sm:text-sm flex flex-col items-center gap-0.5">
+            <span>橫式</span>
+            <span class="text-[10px] opacity-80">8 × 4 桌面</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 音效開關 -->
+      <div class="w-full flex items-center justify-between bg-stone-950/50 border border-amber-800/40 rounded-xl px-3.5 py-2">
+        <span class="text-xs font-bold text-amber-200/90">遊戲音效</span>
+        <button id="menuSoundBtn" class="option-btn active px-3 py-1 rounded-lg text-xs">🔊 開啟</button>
+      </div>
+
+      <!-- 開始遊戲 -->
+      <button id="startGameBtn" class="w-full py-3.5 rounded-2xl text-lg font-black tracking-widest text-amber-50 bg-gradient-to-b from-amber-500 to-amber-700 border-2 border-amber-300/80 shadow-xl hover:brightness-110 active:translate-y-0.5 transition">
+        開始遊戲
+      </button>
+
+      <!-- 規則簡述 -->
+      <div class="w-full bg-stone-950/55 border border-amber-800/40 rounded-2xl px-3.5 py-2.5 text-[11px] text-amber-100/75 leading-relaxed text-center">
+        誰先下每局亂數決定 · 翻開第一顆決定紅黑<br />
+        帥/將 &gt; 仕/士 &gt; 相/象 &gt; 俥/車 &gt; 傌/馬 &gt; 炮/包 &gt; 兵/卒<br />
+        兵/卒可吃帥/將（反之不行） · 炮/包隔一子吃 · 連續 40 半步和局
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 遊戲畫面 (Gameplay) ==================== -->
+  <section id="gameView" class="hidden w-full flex-col items-center gap-2 sm:gap-2.5 max-w-[760px] mx-auto">
+
+    <!-- 頂部狀態列 -->
+    <header class="w-full bg-stone-900/75 backdrop-blur-sm border border-amber-700/45 rounded-2xl px-2.5 py-2 shadow-lg flex flex-col gap-1.5">
+      <div class="grid grid-cols-3 items-center gap-1.5">
+        <div id="aiPanel" class="flex items-center justify-between bg-stone-950/55 border border-amber-800/40 rounded-xl px-2 py-1.5 transition-all">
+          <div class="flex flex-col">
+            <div class="text-[11px] font-bold text-amber-100 flex items-center gap-1">
+              <span>🤖 電腦</span>
+              <span id="aiColorBadge" class="text-[10px] px-1 py-0.5 rounded bg-stone-700 text-stone-200 leading-none">未定</span>
+            </div>
+            <div class="text-[10px] text-amber-200/70">剩 <span id="aiCount" class="font-bold text-amber-100">16</span> 子</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center justify-center text-center">
+          <div id="turnBadge" class="text-xs sm:text-sm font-black text-amber-200 leading-tight">準備開始</div>
+          <div class="text-[10px] text-amber-100/70 mt-0.5 flex items-center gap-1">
+            <span id="diffBadge" class="px-1 py-0.5 rounded bg-amber-900/80 border border-amber-600/50 text-amber-200 font-bold leading-none">普通</span>
+            <span>第<span id="turnNumber">1</span>手</span>
+            <span>和<span id="quietCount">0</span>/40</span>
+          </div>
+        </div>
+
+        <div id="playerPanel" class="flex items-center justify-between bg-stone-950/55 border border-amber-800/40 rounded-xl px-2 py-1.5 transition-all">
+          <div class="flex flex-col ml-auto text-right">
+            <div class="text-[11px] font-bold text-amber-100 flex items-center justify-end gap-1">
+              <span id="playerColorBadge" class="text-[10px] px-1 py-0.5 rounded bg-stone-700 text-stone-200 leading-none">未定</span>
+              <span>你 🧑</span>
+            </div>
+            <div class="text-[10px] text-amber-200/70">剩 <span id="playerCount" class="font-bold text-amber-100">16</span> 子</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-amber-800/35 text-[10px]">
+        <div class="flex items-center gap-1 min-h-[24px] overflow-hidden">
+          <span class="text-amber-300/75 shrink-0">電腦亡:</span>
+          <div id="aiCaptured" class="flex flex-wrap gap-0.5 items-center">
+            <span class="text-stone-500">無</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 min-h-[24px] overflow-hidden justify-end">
+          <div id="playerCaptured" class="flex flex-wrap gap-0.5 items-center justify-end">
+            <span class="text-stone-500">無</span>
+          </div>
+          <span class="text-amber-300/75 shrink-0">:你亡</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 動態訊息 -->
+    <div id="statusBanner" class="w-full bg-amber-950/70 border border-amber-600/40 rounded-xl px-3 py-1.5 text-center text-xs sm:text-sm font-medium text-amber-100 shadow-inner min-h-[32px] flex items-center justify-center">
+      遊戲開始！
+    </div>
+
+    <!-- 棋盤 -->
+    <main class="w-full flex items-center justify-center my-0.5">
+      <div id="boardFrame" class="board-frame portrait">
+        <div id="boardSurface" class="board-surface portrait" aria-label="暗棋棋盤"></div>
+      </div>
+    </main>
+
+    <!-- 底部工具列 -->
+    <footer class="w-full bg-stone-900/80 backdrop-blur-sm border border-amber-700/45 rounded-2xl p-2 shadow-lg">
+      <div class="grid grid-cols-4 gap-1.5">
+        <button id="homeBtn" class="btn-wood py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold text-amber-100 flex flex-col items-center justify-center gap-0.5">
+          <span>🏠</span>
+          <span>回主畫面</span>
+        </button>
+        <button id="rotateBtn" class="btn-wood btn-wood-accent py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold text-amber-50 flex flex-col items-center justify-center gap-0.5">
+          <span>🔄</span>
+          <span id="rotateBtnLabel">直式 4×8</span>
+        </button>
+        <button id="soundBtn" class="btn-wood py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold text-amber-100 flex flex-col items-center justify-center gap-0.5">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">音效開</span>
+        </button>
+        <button id="restartBtn" class="btn-wood py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold text-amber-100 flex flex-col items-center justify-center gap-0.5">
+          <span>🔁</span>
+          <span>重新開始</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ==================== 遊戲結束彈窗 ==================== -->
+  <div id="gameOverModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-stone-900 border-2 border-amber-500/80 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center gap-4">
+      <div id="modalEmoji" class="text-5xl">🏆</div>
+      <div class="flex flex-col gap-1">
+        <h2 id="modalTitle" class="serif-tc text-3xl font-black text-amber-100">你贏了！</h2>
+        <p id="modalReason" class="text-sm text-amber-200/85">全殲對方棋子</p>
+      </div>
+      <div class="w-full grid grid-cols-2 gap-3 mt-1">
+        <button id="playAgainBtn" class="py-3 px-4 rounded-2xl text-base font-black text-amber-50 bg-gradient-to-b from-amber-500 to-amber-700 border border-amber-300 shadow-lg hover:brightness-110 active:translate-y-0.5 transition">
+          再玩一局
+        </button>
+        <button id="backHomeBtn" class="py-3 px-4 rounded-2xl text-base font-bold text-amber-100 bg-stone-800 border border-amber-700/70 shadow-lg hover:bg-stone-700 active:translate-y-0.5 transition">
+          回到主畫面
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ==================== 1. 常數與棋子定義 ====================
+      const LOGIC_ROWS = 4;
+      const LOGIC_COLS = 8;
+      const MAX_QUIET_MOVES = 40;
+      const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+      const PIECE_DEFS = [
+        // 紅方
+        { color: 'red', rank: 7, char: '帥', count: 1, value: 120 },
+        { color: 'red', rank: 6, char: '仕', count: 2, value: 60 },
+        { color: 'red', rank: 5, char: '相', count: 2, value: 35 },
+        { color: 'red', rank: 4, char: '俥', count: 2, value: 25 },
+        { color: 'red', rank: 3, char: '傌', count: 2, value: 15 },
+        { color: 'red', rank: 2, char: '炮', count: 2, value: 55 },
+        { color: 'red', rank: 1, char: '兵', count: 5, value: 12 },
+        // 黑方
+        { color: 'black', rank: 7, char: '將', count: 1, value: 120 },
+        { color: 'black', rank: 6, char: '士', count: 2, value: 60 },
+        { color: 'black', rank: 5, char: '象', count: 2, value: 35 },
+        { color: 'black', rank: 4, char: '車', count: 2, value: 25 },
+        { color: 'black', rank: 3, char: '馬', count: 2, value: 15 },
+        { color: 'black', rank: 2, char: '包', count: 2, value: 55 },
+        { color: 'black', rank: 1, char: '卒', count: 5, value: 12 },
+      ];
+
+      const DIFF_LABELS = {
+        easy: '簡單',
+        normal: '普通',
+        hard: '困難',
+        expert: '專家',
+      };
+
+      // ==================== 2. 狀態管理 ====================
+      const state = {
+        difficulty: 'normal',      // 'easy' | 'normal' | 'hard' | 'expert'
+        orientationMode: 'auto',   // 'auto' | 'portrait' | 'landscape'
+        activeOrientation: 'portrait',
+        soundEnabled: true,
+
+        board: [],
+        turn: 'player',            // 'player' | 'ai'
+        playerColor: null,
+        aiColor: null,
+        selected: null,            // { r, c } | null
+        legalTargets: [],          // [{ r, c, type: 'move' | 'capture' }]
+        lastMove: null,            // { fromR, fromC, toR, toC } | null
+        justFlippedKey: null,
+        capturedByPlayer: [],
+        capturedByAi: [],
+        turnNumber: 1,
+        quietCount: 0,
+        gameOver: false,
+        aiThinking: false,
+        aiTimer: null,
+      };
+
+      // ==================== 3. DOM 參照 ====================
+      const el = {
+        mainMenu: document.getElementById('mainMenu'),
+        gameView: document.getElementById('gameView'),
+        diffBtns: document.querySelectorAll('.diff-btn'),
+        orientBtns: document.querySelectorAll('.orient-btn'),
+        menuSoundBtn: document.getElementById('menuSoundBtn'),
+        startGameBtn: document.getElementById('startGameBtn'),
+
+        aiPanel: document.getElementById('aiPanel'),
+        playerPanel: document.getElementById('playerPanel'),
+        aiColorBadge: document.getElementById('aiColorBadge'),
+        playerColorBadge: document.getElementById('playerColorBadge'),
+        aiCount: document.getElementById('aiCount'),
+        playerCount: document.getElementById('playerCount'),
+        turnBadge: document.getElementById('turnBadge'),
+        diffBadge: document.getElementById('diffBadge'),
+        turnNumber: document.getElementById('turnNumber'),
+        quietCount: document.getElementById('quietCount'),
+        aiCaptured: document.getElementById('aiCaptured'),
+        playerCaptured: document.getElementById('playerCaptured'),
+        statusBanner: document.getElementById('statusBanner'),
+
+        boardFrame: document.getElementById('boardFrame'),
+        boardSurface: document.getElementById('boardSurface'),
+
+        homeBtn: document.getElementById('homeBtn'),
+        rotateBtn: document.getElementById('rotateBtn'),
+        rotateBtnLabel: document.getElementById('rotateBtnLabel'),
+        soundBtn: document.getElementById('soundBtn'),
+        soundIcon: document.getElementById('soundIcon'),
+        soundLabel: document.getElementById('soundLabel'),
+        restartBtn: document.getElementById('restartBtn'),
+
+        gameOverModal: document.getElementById('gameOverModal'),
+        modalEmoji: document.getElementById('modalEmoji'),
+        modalTitle: document.getElementById('modalTitle'),
+        modalReason: document.getElementById('modalReason'),
+        playAgainBtn: document.getElementById('playAgainBtn'),
+        backHomeBtn: document.getElementById('backHomeBtn'),
+      };
+
+      // ==================== 4. Web Audio API 音效 ====================
+      let audioCtx = null;
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playSound(type) {
+        if (!state.soundEnabled) return;
+        try {
+          ensureAudioCtx();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+
+          if (type === 'flip') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(220, now + 0.08);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } else if (type === 'move') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(90, now + 0.09);
+            gain.gain.setValueAtTime(0.28, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          } else if (type === 'capture') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.exponentialRampToValueAtTime(65, now + 0.14);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } else if (type === 'select') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(680, now);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.045);
+          } else if (type === 'win') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.type = 'triangle';
+              o.frequency.setValueAtTime(freq, now + i * 0.1);
+              g.gain.setValueAtTime(0.16, now + i * 0.1);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.25);
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              o.start(now + i * 0.1);
+              o.stop(now + i * 0.1 + 0.26);
+            });
+          } else if (type === 'lose') {
+            [392, 349.23, 311.13, 261.63].forEach((freq, i) => {
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.type = 'sine';
+              o.frequency.setValueAtTime(freq, now + i * 0.12);
+              g.gain.setValueAtTime(0.16, now + i * 0.12);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.28);
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              o.start(now + i * 0.12);
+              o.stop(now + i * 0.12 + 0.29);
+            });
+          } else if (type === 'draw') {
+            [440, 440].forEach((freq, i) => {
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.type = 'triangle';
+              o.frequency.setValueAtTime(freq, now + i * 0.18);
+              g.gain.setValueAtTime(0.14, now + i * 0.18);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.22);
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              o.start(now + i * 0.18);
+              o.stop(now + i * 0.18 + 0.24);
+            });
+          }
+        } catch (err) {
+          // 忽略瀏覽器音效限制
+        }
+      }
+
+      function syncSoundUI() {
+        el.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+        el.soundLabel.textContent = state.soundEnabled ? '音效開' : '音效關';
+        el.menuSoundBtn.textContent = state.soundEnabled ? '🔊 開啟' : '🔇 關閉';
+        el.menuSoundBtn.classList.toggle('active', state.soundEnabled);
+      }
+
+      // ==================== 5. 棋盤方向控制 ====================
+      function computeActiveOrientation() {
+        if (state.orientationMode === 'auto') {
+          return window.innerHeight >= window.innerWidth ? 'portrait' : 'landscape';
+        }
+        return state.orientationMode;
+      }
+
+      function applyOrientationUI() {
+        state.activeOrientation = computeActiveOrientation();
+        const isPortrait = state.activeOrientation === 'portrait';
+
+        el.boardFrame.classList.toggle('portrait', isPortrait);
+        el.boardFrame.classList.toggle('landscape', !isPortrait);
+        el.boardSurface.classList.toggle('portrait', isPortrait);
+        el.boardSurface.classList.toggle('landscape', !isPortrait);
+
+        el.rotateBtnLabel.textContent = isPortrait ? '直式 4×8' : '橫式 8×4';
+      }
+
+      function syncOrientMenuButtons() {
+        el.orientBtns.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.orient === state.orientationMode);
+        });
+      }
+
+      function toggleOrientationLive() {
+        state.orientationMode = state.activeOrientation === 'portrait' ? 'landscape' : 'portrait';
+        syncOrientMenuButtons();
+        applyOrientationUI();
+        renderBoard();
+      }
+
+      // ==================== 6. 規則核心與棋局執行 ====================
+      function createShuffledDeck() {
+        const deck = [];
+        let id = 1;
+        for (const def of PIECE_DEFS) {
+          for (let i = 0; i < def.count; i++) {
+            deck.push({
+              id: id++,
+              color: def.color,
+              rank: def.rank,
+              char: def.char,
+              value: def.value,
+              flipped: false,
+            });
+          }
+        }
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        return deck;
+      }
+
+      function startNewGame() {
+        if (state.aiTimer) {
+          clearTimeout(state.aiTimer);
+          state.aiTimer = null;
+        }
+        const deck = createShuffledDeck();
+        state.board = [];
+        let idx = 0;
+        for (let r = 0; r < LOGIC_ROWS; r++) {
+          const row = [];
+          for (let c = 0; c < LOGIC_COLS; c++) {
+            row.push(deck[idx++]);
+          }
+          state.board.push(row);
+        }
+
+        state.turn = Math.random() < 0.5 ? 'player' : 'ai';
+        state.playerColor = null;
+        state.aiColor = null;
+        state.selected = null;
+        state.legalTargets = [];
+        state.lastMove = null;
+        state.justFlippedKey = null;
+        state.capturedByPlayer = [];
+        state.capturedByAi = [];
+        state.turnNumber = 1;
+        state.quietCount = 0;
+        state.gameOver = false;
+        state.aiThinking = false;
+
+        el.gameOverModal.classList.add('hidden');
+        el.gameOverModal.classList.remove('flex');
+        el.mainMenu.classList.add('hidden');
+        el.gameView.classList.remove('hidden');
+        el.gameView.classList.add('flex');
+
+        applyOrientationUI();
+        setStatus(state.turn === 'player' ? '本局由你先手，請翻開一顆棋子！' : '本局由電腦先手，思考中…');
+        renderAll();
+
+        if (state.turn === 'ai') {
+          scheduleAiMove();
+        }
+      }
+
+      function inBounds(r, c) {
+        return r >= 0 && r < LOGIC_ROWS && c >= 0 && c < LOGIC_COLS;
+      }
+
+      function canCapture(attacker, target) {
+        if (!attacker || !target || !attacker.flipped || !target.flipped) return false;
+        if (attacker.color === target.color) return false;
+        if (attacker.rank === 2) return true; // 炮/包 特殊隔子吃
+        if (attacker.rank === 1 && target.rank === 7) return true; // 兵/卒 吃 帥/將
+        if (attacker.rank === 7 && target.rank === 1) return false; // 帥/將 不可吃 兵/卒
+        return attacker.rank >= target.rank;
+      }
+
+      function getLegalTargetsForPiece(board, r, c) {
+        const piece = board[r][c];
+        if (!piece || !piece.flipped) return [];
+        const targets = [];
+
+        if (piece.rank === 2) {
+          for (const [dr, dc] of DIRS) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (inBounds(nr, nc) && board[nr][nc] === null) {
+              targets.push({ r: nr, c: nc, type: 'move' });
+            }
+
+            let jumped = false;
+            let tr = r + dr;
+            let tc = c + dc;
+            while (inBounds(tr, tc)) {
+              const cell = board[tr][tc];
+              if (!jumped) {
+                if (cell !== null) jumped = true;
+              } else {
+                if (cell !== null) {
+                  if (cell.flipped && cell.color !== piece.color) {
+                    targets.push({ r: tr, c: tc, type: 'capture' });
+                  }
+                  break;
+                }
+              }
+              tr += dr;
+              tc += dc;
+            }
+          }
+        } else {
+          for (const [dr, dc] of DIRS) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (!inBounds(nr, nc)) continue;
+            const target = board[nr][nc];
+            if (target === null) {
+              targets.push({ r: nr, c: nc, type: 'move' });
+            } else if (canCapture(piece, target)) {
+              targets.push({ r: nr, c: nc, type: 'capture' });
+            }
+          }
+        }
+        return targets;
+      }
+
+      function getAllLegalMoves(board, sideColor) {
+        const moves = [];
+        for (let r = 0; r < LOGIC_ROWS; r++) {
+          for (let c = 0; c < LOGIC_COLS; c++) {
+            const piece = board[r][c];
+            if (!piece) continue;
+            if (!piece.flipped) {
+              moves.push({ type: 'flip', fromR: r, fromC: c, toR: r, toC: c });
+            } else if (sideColor && piece.color === sideColor) {
+              const targets = getLegalTargetsForPiece(board, r, c);
+              for (const t of targets) {
+                moves.push({
+                  type: t.type,
+                  fromR: r,
+                  fromC: c,
+                  toR: t.r,
+                  toC: t.c,
+                });
+              }
+            }
+          }
+        }
+        return moves;
+      }
+
+      function countRemainingPieces(color) {
+        if (!color) return 16;
+        let count = 0;
+        for (let r = 0; r < LOGIC_ROWS; r++) {
+          for (let c = 0; c < LOGIC_COLS; c++) {
+            const p = state.board[r][c];
+            if (p && p.color === color) count++;
+          }
+        }
+        return count;
+      }
+
+      function executeMove(move, actor) {
+        if (state.gameOver) return;
+
+        const isPlayer = actor === 'player';
+        state.selected = null;
+        state.legalTargets = [];
+
+        if (move.type === 'flip') {
+          const piece = state.board[move.fromR][move.fromC];
+          if (!piece || piece.flipped) return;
+          piece.flipped = true;
+          state.justFlippedKey = `${move.fromR},${move.fromC}`;
+          state.lastMove = {
+            fromR: move.fromR,
+            fromC: move.fromC,
+            toR: move.fromR,
+            toC: move.fromC,
+          };
+          state.quietCount = 0;
+          playSound('flip');
+
+          if (state.playerColor === null) {
+            if (isPlayer) {
+              state.playerColor = piece.color;
+              state.aiColor = piece.color === 'red' ? 'black' : 'red';
+            } else {
+              state.aiColor = piece.color;
+              state.playerColor = piece.color === 'red' ? 'black' : 'red';
+            }
+            const label = piece.color === 'red' ? '紅方' : '黑方';
+            setStatus(`${isPlayer ? '你' : '電腦'}翻開了「${piece.char}」，執${label}！`);
+          } else {
+            setStatus(`${isPlayer ? '你' : '電腦'}翻開了「${piece.char}」。`);
+          }
+        } else if (move.type === 'move') {
+          const piece = state.board[move.fromR][move.fromC];
+          state.board[move.toR][move.toC] = piece;
+          state.board[move.fromR][move.fromC] = null;
+          state.lastMove = {
+            fromR: move.fromR,
+            fromC: move.fromC,
+            toR: move.toR,
+            toC: move.toC,
+          };
+          state.quietCount++;
+          playSound('move');
+          setStatus(`${isPlayer ? '你' : '電腦'}移動了「${piece.char}」。`);
+        } else if (move.type === 'capture') {
+          const attacker = state.board[move.fromR][move.fromC];
+          const victim = state.board[move.toR][move.toC];
+          state.board[move.toR][move.toC] = attacker;
+          state.board[move.fromR][move.fromC] = null;
+          state.lastMove = {
+            fromR: move.fromR,
+            fromC: move.fromC,
+            toR: move.toR,
+            toC: move.toC,
+          };
+          state.quietCount = 0;
+          if (isPlayer) {
+            state.capturedByPlayer.push(victim);
+          } else {
+            state.capturedByAi.push(victim);
+          }
+          playSound('capture');
+          setStatus(`${isPlayer ? '你' : '電腦'}以「${attacker.char}」吃掉了「${victim.char}」！`);
+        }
+
+        state.turnNumber++;
+        state.turn = isPlayer ? 'ai' : 'player';
+        renderAll();
+
+        if (checkGameOver()) return;
+
+        if (state.turn === 'ai') {
+          scheduleAiMove();
+        }
+      }
+
+      function checkGameOver() {
+        const playerRemain = countRemainingPieces(state.playerColor);
+        const aiRemain = countRemainingPieces(state.aiColor);
+
+        if (state.playerColor !== null && aiRemain === 0) {
+          endGame('win', '你已全殲電腦的所有棋子！');
+          return true;
+        }
+        if (state.playerColor !== null && playerRemain === 0) {
+          endGame('lose', '你的棋子已全部陣亡。');
+          return true;
+        }
+        if (state.quietCount >= MAX_QUIET_MOVES) {
+          endGame('draw', `連續 ${MAX_QUIET_MOVES} 半步未翻子或吃子，判定和局。`);
+          return true;
+        }
+
+        const nextColor = state.turn === 'player' ? state.playerColor : state.aiColor;
+        const legalMoves = getAllLegalMoves(state.board, nextColor);
+        if (legalMoves.length === 0) {
+          if (state.turn === 'player') {
+            endGame('lose', '你已無任何合法步數（困斃）。');
+          } else {
+            endGame('win', '電腦已無任何合法步數（困斃）！');
+          }
+          return true;
+        }
+        return false;
+      }
+
+      function endGame(result, reason) {
+        state.gameOver = true;
+        state.aiThinking = false;
+        if (state.aiTimer) {
+          clearTimeout(state.aiTimer);
+          state.aiTimer = null;
+        }
+
+        if (result === 'win') {
+          el.modalEmoji.textContent = '🏆';
+          el.modalTitle.textContent = '你贏了！';
+          playSound('win');
+        } else if (result === 'lose') {
+          el.modalEmoji.textContent = '😔';
+          el.modalTitle.textContent = '電腦獲勝';
+          playSound('lose');
+        } else {
+          el.modalEmoji.textContent = '🤝';
+          el.modalTitle.textContent = '和局';
+          playSound('draw');
+        }
+        el.modalReason.textContent = reason;
+        setStatus(reason);
+        renderHUD();
+
+        el.gameOverModal.classList.remove('hidden');
+        el.gameOverModal.classList.add('flex');
+      }
+
+      // ==================== 7. 四段難易度 AI（簡單／普通／困難／專家） ====================
+      function scheduleAiMove() {
+        if (state.gameOver || state.turn !== 'ai') return;
+        state.aiThinking = true;
+        renderHUD();
+        state.aiTimer = setTimeout(() => {
+          state.aiTimer = null;
+          if (state.gameOver || state.turn !== 'ai') return;
+          const move = chooseAiMove();
+          state.aiThinking = false;
+          if (move) {
+            executeMove(move, 'ai');
+          } else {
+            checkGameOver();
+          }
+        }, 420);
+      }
+
+      function cloneBoard(board) {
+        return board.map(row => row.map(cell => (cell ? { ...cell } : null)));
+      }
+
+      function applyMoveOnClone(board, move) {
+        const next = cloneBoard(board);
+        if (move.type === 'move' || move.type === 'capture') {
+          next[move.toR][move.toC] = next[move.fromR][move.fromC];
+          next[move.fromR][move.fromC] = null;
+        }
+        return next;
+      }
+
+      function getDynamicPieceValue(piece, board) {
+        if (!piece) return 0;
+        const enemyColor = piece.color === 'red' ? 'black' : 'red';
+        let enemyGeneralAlive = false;
+        let enemyPawnsAlive = 0;
+
+        for (let r = 0; r < LOGIC_ROWS; r++) {
+          for (let c = 0; c < LOGIC_COLS; c++) {
+            const p = board[r][c];
+            if (!p || p.color !== enemyColor) continue;
+            if (p.rank === 7) enemyGeneralAlive = true;
+            if (p.rank === 1) enemyPawnsAlive++;
+          }
+        }
+
+        if (piece.rank === 7) return enemyPawnsAlive >= 3 ? 112 : 124;
+        if (piece.rank === 6) return 62;
+        if (piece.rank === 5) return 36;
+        if (piece.rank === 4) return 26;
+        if (piece.rank === 3) return 16;
+        if (piece.rank === 2) return 56;
+        if (piece.rank === 1) return enemyGeneralAlive ? 18 : 9;
+        return piece.value || 10;
+      }
+
+      function evaluatePositionThreat(board, r, c, myColor) {
+        const piece = board[r][c];
+        if (!piece || !piece.flipped) return 0;
+        const enemyColor = myColor === 'red' ? 'black' : 'red';
+        const pieceVal = getDynamicPieceValue(piece, board);
+
+        let maxDanger = 0;
+        for (let er = 0; er < LOGIC_ROWS; er++) {
+          for (let ec = 0; ec < LOGIC_COLS; ec++) {
+            const ep = board[er][ec];
+            if (!ep || !ep.flipped || ep.color !== enemyColor) continue;
+            const targets = getLegalTargetsForPiece(board, er, ec);
+            if (targets.some(t => t.type === 'capture' && t.r === r && t.c === c)) {
+              if (pieceVal > maxDanger) maxDanger = pieceVal;
+            }
+          }
+        }
+        return maxDanger;
+      }
+
+      function evaluateBoardHeuristic(board, maximizingColor) {
+        const enemyColor = maximizingColor === 'red' ? 'black' : 'red';
+        let score = 0;
+        let myMobility = 0;
+        let enemyMobility = 0;
+        let myCount = 0;
+        let enemyCount = 0;
+
+        for (let r = 0; r < LOGIC_ROWS; r++) {
+          for (let c = 0; c < LOGIC_COLS; c++) {
+            const p = board[r][c];
+            if (!p || !p.flipped) continue;
+            const val = getDynamicPieceValue(p, board);
+            const targets = getLegalTargetsForPiece(board, r, c);
+            const captureBonus = targets
+              .filter(t => t.type === 'capture')
+              .reduce((max, t) => {
+                const v = board[t.r][t.c];
+                return v ? Math.max(max, getDynamicPieceValue(v, board) * 0.22) : max;
+              }, 0);
+
+            if (p.color === maximizingColor) {
+              myCount++;
+              myMobility += targets.length;
+              score += val + captureBonus;
+              // 輕微獎勵炮/包在場上的戰術價值
+              if (p.rank === 2) score += 8;
+            } else {
+              enemyCount++;
+              enemyMobility += targets.length;
+              score -= val + captureBonus;
+              if (p.rank === 2) score -= 8;
+            }
+          }
+        }
+
+        // 機動性與困斃壓力
+        score += (myMobility - enemyMobility) * 1.1;
+
+        // 殘局逼殺／避免無意義拖和
+        if (state.quietCount >= 22) {
+          if (score > 15) score -= (state.quietCount - 20) * 1.5;
+          if (score < -15) score += (state.quietCount - 20) * 1.5;
+        }
+        if (myCount > 0 && enemyCount === 0) score += 5000;
+        if (enemyCount > 0 && myCount === 0) score -= 5000;
+
+        return score;
+      }
+
+      function evaluateFlipSafety(board, r, c, aiColor) {
+        const enemyColor = aiColor === 'red' ? 'black' : 'red';
+        let score = 0;
+
+        for (const [dr, dc] of DIRS) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (!inBounds(nr, nc)) continue;
+          const neighbor = board[nr][nc];
+          if (!neighbor || !neighbor.flipped) continue;
+          const val = getDynamicPieceValue(neighbor, board);
+          if (neighbor.color === aiColor) {
+            score += Math.min(18, val * 0.18);
+          } else {
+            score -= Math.min(20, val * 0.2);
+          }
+        }
+
+        // 避免翻開在敵方炮/包的炮線上（如果中間剛好有一子）
+        for (const [dr, dc] of DIRS) {
+          let jumped = false;
+          let tr = r + dr;
+          let tc = c + dc;
+          while (inBounds(tr, tc)) {
+            const cell = board[tr][tc];
+            if (!jumped) {
+              if (cell !== null) jumped = true;
+            } else {
+              if (cell !== null) {
+                if (cell.flipped && cell.rank === 2 && cell.color === enemyColor) {
+                  score -= 14;
+                }
+                break;
+              }
+            }
+            tr += dr;
+            tc += dc;
+          }
+        }
+
+        return score;
+      }
+
+      function getHiddenPiecePool(board) {
+        const pool = [];
+        for (let r = 0; r < LOGIC_ROWS; r++) {
+          for (let c = 0; c < LOGIC_COLS; c++) {
+            const p = board[r][c];
+            if (p && !p.flipped) pool.push(p);
+          }
+        }
+        return pool;
+      }
+
+      function orderMoves(board, moves) {
+        return moves.slice().sort((a, b) => {
+          const scoreA = a.type === 'capture'
+            ? 1000 + getDynamicPieceValue(board[a.toR][a.toC], board) - getDynamicPieceValue(board[a.fromR][a.fromC], board) * 0.1
+            : (a.type === 'move' ? 10 : 0);
+          const scoreB = b.type === 'capture'
+            ? 1000 + getDynamicPieceValue(board[b.toR][b.toC], board) - getDynamicPieceValue(board[b.fromR][b.fromC], board) * 0.1
+            : (b.type === 'move' ? 10 : 0);
+          return scoreB - scoreA;
+        });
+      }
+
+      // 困難難度：2-Ply 前瞻搜尋＋安全翻牌
+      function chooseHardAiMove() {
+        const moves = getAllLegalMoves(state.board, state.aiColor);
+        if (moves.length === 0) return null;
+
+        if (state.aiColor === null) {
+          const flips = moves.filter(m => m.type === 'flip');
+          return flips[Math.floor(Math.random() * flips.length)];
+        }
+
+        const enemyColor = state.aiColor === 'red' ? 'black' : 'red';
+        let bestMove = moves[0];
+        let bestScore = -Infinity;
+
+        for (const m of moves) {
+          let score = 0;
+          if (m.type === 'flip') {
+            score = evaluateBoardHeuristic(state.board, state.aiColor) + evaluateFlipSafety(state.board, m.fromR, m.fromC, state.aiColor) * 0.5 + 4;
+          } else {
+            const sim = applyMoveOnClone(state.board, m);
+            const enemyReplies = getAllLegalMoves(sim, enemyColor).filter(r => r.type !== 'flip');
+            if (enemyReplies.length > 0) {
+              let worstReply = Infinity;
+              for (const er of enemyReplies) {
+                const sim2 = applyMoveOnClone(sim, er);
+                const val = evaluateBoardHeuristic(sim2, state.aiColor);
+                if (val < worstReply) worstReply = val;
+              }
+              score = worstReply;
+            } else {
+              score = evaluateBoardHeuristic(sim, state.aiColor);
+            }
+
+            if (m.type === 'capture') {
+              const victim = state.board[m.toR][m.toC];
+              if (victim) score += getDynamicPieceValue(victim, state.board) * 0.15;
+            }
+          }
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestMove = m;
+          }
+        }
+        return bestMove;
+      }
+
+      // 專家難度：Alpha-Beta 剪枝迭代加深（3~5層，450ms 預算）+ Expectimax 剩餘牌池機率翻牌
+      function alphaBetaExpert(board, depth, alpha, beta, maximizingColor, currentColor, deadline, nodeInfo) {
+        nodeInfo.nodes++;
+        if ((nodeInfo.nodes & 63) === 0 && performance.now() > deadline) {
+          nodeInfo.timeout = true;
+          return evaluateBoardHeuristic(board, maximizingColor);
+        }
+
+        const moves = getAllLegalMoves(board, currentColor).filter(m => m.type !== 'flip');
+        if (depth === 0 || moves.length === 0) {
+          if (moves.length === 0) {
+            const hasHidden = getHiddenPiecePool(board).length > 0;
+            if (!hasHidden) {
+              return currentColor === maximizingColor ? -9999 : 9999;
+            }
+          }
+          return evaluateBoardHeuristic(board, maximizingColor);
+        }
+
+        const ordered = orderMoves(board, moves);
+        const nextColor = currentColor === 'red' ? 'black' : 'red';
+        const isMax = currentColor === maximizingColor;
+
+        if (isMax) {
+          let best = -Infinity;
+          for (const m of ordered) {
+            const nextBoard = applyMoveOnClone(board, m);
+            const val = alphaBetaExpert(nextBoard, depth - 1, alpha, beta, maximizingColor, nextColor, deadline, nodeInfo);
+            if (nodeInfo.timeout) return best === -Infinity ? val : best;
+            if (val > best) best = val;
+            if (best > alpha) alpha = best;
+            if (beta <= alpha) break;
+          }
+          return best;
+        } else {
+          let best = Infinity;
+          for (const m of ordered) {
+            const nextBoard = applyMoveOnClone(board, m);
+            const val = alphaBetaExpert(nextBoard, depth - 1, alpha, beta, maximizingColor, nextColor, deadline, nodeInfo);
+            if (nodeInfo.timeout) return best === Infinity ? val : best;
+            if (val < best) best = val;
+            if (best < beta) beta = best;
+            if (beta <= alpha) break;
+          }
+          return best;
+        }
+      }
+
+      function evaluateFlipExpectimax(board, r, c, aiColor, hiddenPool) {
+        if (hiddenPool.length === 0) return -Infinity;
+        const safety = evaluateFlipSafety(board, r, c, aiColor);
+        const enemyColor = aiColor === 'red' ? 'black' : 'red';
+
+        let totalExpected = 0;
+        for (const candidate of hiddenPool) {
+          let delta = 0;
+          const isMine = candidate.color === aiColor;
+          const val = getDynamicPieceValue(candidate, board);
+
+          let adjacentEnemyCanEat = false;
+          let canEatEnemy = 0;
+          for (const [dr, dc] of DIRS) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (!inBounds(nr, nc)) continue;
+            const neighbor = board[nr][nc];
+            if (!neighbor || !neighbor.flipped) continue;
+            if (isMine && neighbor.color === enemyColor) {
+              if (canCapture({ ...candidate, flipped: true }, neighbor)) {
+                canEatEnemy = Math.max(canEatEnemy, getDynamicPieceValue(neighbor, board));
+              }
+              if (canCapture(neighbor, { ...candidate, flipped: true })) {
+                adjacentEnemyCanEat = true;
+              }
+            } else if (!isMine && neighbor.color === aiColor) {
+              if (canCapture(neighbor, { ...candidate, flipped: true })) {
+                canEatEnemy = Math.max(canEatEnemy, val);
+              }
+              if (canCapture({ ...candidate, flipped: true }, neighbor)) {
+                adjacentEnemyCanEat = true;
+              }
+            }
+          }
+
+          if (isMine) {
+            delta += adjacentEnemyCanEat ? -val * 0.65 : canEatEnemy * 0.35 + val * 0.08;
+          } else {
+            delta += canEatEnemy * 0.45 - (adjacentEnemyCanEat ? val * 0.35 : 0);
+          }
+          totalExpected += delta;
+        }
+        return (totalExpected / hiddenPool.length) + safety * 0.6;
+      }
+
+      function chooseExpertAiMove() {
+        const moves = getAllLegalMoves(state.board, state.aiColor);
+        if (moves.length === 0) return null;
+
+        if (state.aiColor === null) {
+          const flips = moves.filter(m => m.type === 'flip');
+          return flips[Math.floor(Math.random() * flips.length)];
+        }
+
+        const deadline = performance.now() + 450;
+        const tacticalMoves = orderMoves(state.board, moves.filter(m => m.type !== 'flip'));
+        const flipMoves = moves.filter(m => m.type === 'flip');
+        const enemyColor = state.aiColor === 'red' ? 'black' : 'red';
+        const hiddenPool = getHiddenPiecePool(state.board);
+
+        let bestMove = tacticalMoves[0] || flipMoves[0];
+        let bestScore = -Infinity;
+
+        if (tacticalMoves.length > 0) {
+          const maxDepth = hiddenPool.length === 0 ? 5 : 4;
+          for (let depth = 2; depth <= maxDepth; depth++) {
+            const nodeInfo = { nodes: 0, timeout: false };
+            let iterBestMove = bestMove;
+            let iterBestScore = -Infinity;
+
+            for (const m of tacticalMoves) {
+              const sim = applyMoveOnClone(state.board, m);
+              let score = alphaBetaExpert(
+                sim,
+                depth - 1,
+                -Infinity,
+                Infinity,
+                state.aiColor,
+                enemyColor,
+                deadline,
+                nodeInfo
+              );
+              if (nodeInfo.timeout) break;
+
+              if (m.type === 'capture') {
+                const victim = state.board[m.toR][m.toC];
+                const attacker = state.board[m.fromR][m.fromC];
+                if (victim) score += getDynamicPieceValue(victim, state.board) * 0.12;
+                if (attacker && victim && attacker.rank === 1 && victim.rank === 7) score += 50;
+              }
+              if (
+                state.lastMove &&
+                m.type === 'move' &&
+                m.toR === state.lastMove.fromR &&
+                m.toC === state.lastMove.fromC
+              ) {
+                score -= 6;
+              }
+
+              if (score > iterBestScore) {
+                iterBestScore = score;
+                iterBestMove = m;
+              }
+            }
+
+            if (nodeInfo.timeout) break;
+            bestMove = iterBestMove;
+            bestScore = iterBestScore;
+          }
+        }
+
+        if (flipMoves.length > 0) {
+          const baseEval = evaluateBoardHeuristic(state.board, state.aiColor);
+          for (const fm of flipMoves) {
+            const expectedScore = baseEval + evaluateFlipExpectimax(state.board, fm.fromR, fm.fromC, state.aiColor, hiddenPool);
+            if (expectedScore > bestScore + 0.5) {
+              bestScore = expectedScore;
+              bestMove = fm;
+            }
+          }
+        }
+
+        return bestMove;
+      }
+
+      function chooseAiMove() {
+        const moves = getAllLegalMoves(state.board, state.aiColor);
+        if (moves.length === 0) return null;
+
+        if (state.difficulty === 'expert') {
+          return chooseExpertAiMove();
+        }
+        if (state.difficulty === 'hard') {
+          return chooseHardAiMove();
+        }
+
+        if (state.difficulty === 'easy') {
+          const captures = moves.filter(m => m.type === 'capture');
+          if (captures.length > 0 && Math.random() < 0.35) {
+            return captures[Math.floor(Math.random() * captures.length)];
+          }
+          const safeMoves = moves.filter(m => {
+            if (m.type === 'flip') return true;
+            const sim = applyMoveOnClone(state.board, m);
+            return evaluatePositionThreat(sim, m.toR, m.toC, state.aiColor) < 50;
+          });
+          const pool = safeMoves.length > 0 ? safeMoves : moves;
+          return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        // 普通難度：1-Ply 評分
+        let bestScore = -Infinity;
+        let bestMoves = [];
+        for (const m of moves) {
+          let score = 0;
+          if (m.type === 'flip') {
+            score = 8 + Math.random() * 4;
+          } else {
+            const sim = applyMoveOnClone(state.board, m);
+            const victim = state.board[m.toR][m.toC];
+            const threatBefore = evaluatePositionThreat(state.board, m.fromR, m.fromC, state.aiColor);
+            const threatAfter = evaluatePositionThreat(sim, m.toR, m.toC, state.aiColor);
+
+            if (m.type === 'capture' && victim) {
+              score += 20 + getDynamicPieceValue(victim, state.board);
+              if (threatAfter > 0) score -= threatAfter * 0.7;
+            } else {
+              if (threatBefore > 0 && threatAfter === 0) score += threatBefore * 0.6;
+              if (threatAfter > 0) score -= threatAfter * 0.75;
+              score += Math.random() * 2;
+            }
+          }
+          if (score > bestScore + 1e-6) {
+            bestScore = score;
+            bestMoves = [m];
+          } else if (Math.abs(score - bestScore) <= 1e-6) {
+            bestMoves.push(m);
+          }
+        }
+        return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+      }
+
+      // ==================== 8. 玩家點擊處理 ====================
+      function handleCellClick(r, c) {
+        if (state.gameOver || state.turn !== 'player' || state.aiThinking) return;
+
+        const piece = state.board[r][c];
+
+        if (state.selected) {
+          const hitTarget = state.legalTargets.find(t => t.r === r && t.c === c);
+          if (hitTarget) {
+            executeMove(
+              {
+                type: hitTarget.type,
+                fromR: state.selected.r,
+                fromC: state.selected.c,
+                toR: r,
+                toC: c,
+              },
+              'player'
+            );
+            return;
+          }
+        }
+
+        if (piece && !piece.flipped) {
+          executeMove({ type: 'flip', fromR: r, fromC: c, toR: r, toC: c }, 'player');
+          return;
+        }
+
+        if (piece && piece.flipped && piece.color === state.playerColor) {
+          if (state.selected && state.selected.r === r && state.selected.c === c) {
+            state.selected = null;
+            state.legalTargets = [];
+          } else {
+            state.selected = { r, c };
+            state.legalTargets = getLegalTargetsForPiece(state.board, r, c);
+            playSound('select');
+          }
+          renderBoard();
+          return;
+        }
+
+        if (state.selected) {
+          state.selected = null;
+          state.legalTargets = [];
+          renderBoard();
+        }
+      }
+
+      // ==================== 9. 畫面渲染 ====================
+      function setStatus(text) {
+        el.statusBanner.textContent = text;
+      }
+
+      function renderColorBadge(badgeEl, color) {
+        if (!color) {
+          badgeEl.textContent = '未定';
+          badgeEl.className = 'text-[10px] px-1 py-0.5 rounded bg-stone-700 text-stone-200 leading-none';
+        } else if (color === 'red') {
+          badgeEl.textContent = '紅方';
+          badgeEl.className = 'text-[10px] px-1.5 py-0.5 rounded bg-red-800/90 text-red-100 leading-none font-bold';
+        } else {
+          badgeEl.textContent = '黑方';
+          badgeEl.className = 'text-[10px] px-1.5 py-0.5 rounded bg-stone-950 border border-stone-500 text-stone-100 leading-none font-bold';
+        }
+      }
+
+      function renderCapturedList(container, list) {
+        if (list.length === 0) {
+          container.innerHTML = '<span class="text-stone-500">無</span>';
+          return;
+        }
+        container.innerHTML = '';
+        for (const p of list) {
+          const chip = document.createElement('span');
+          chip.className = `captured-chip ${p.color}`;
+          chip.textContent = p.char;
+          container.appendChild(chip);
+        }
+      }
+
+      function renderHUD() {
+        renderColorBadge(el.aiColorBadge, state.aiColor);
+        renderColorBadge(el.playerColorBadge, state.playerColor);
+
+        el.aiCount.textContent = countRemainingPieces(state.aiColor);
+        el.playerCount.textContent = countRemainingPieces(state.playerColor);
+        el.turnNumber.textContent = state.turnNumber;
+        el.quietCount.textContent = state.quietCount;
+        el.diffBadge.textContent = DIFF_LABELS[state.difficulty] || '普通';
+
+        if (state.gameOver) {
+          el.turnBadge.textContent = '對局結束';
+        } else if (state.turn === 'player') {
+          el.turnBadge.textContent = '輪到你';
+        } else {
+          el.turnBadge.textContent = '電腦思考中...';
+        }
+
+        el.playerPanel.classList.toggle('ring-2', state.turn === 'player' && !state.gameOver);
+        el.playerPanel.classList.toggle('ring-amber-400', state.turn === 'player' && !state.gameOver);
+        el.aiPanel.classList.toggle('ring-2', state.turn === 'ai' && !state.gameOver);
+        el.aiPanel.classList.toggle('ring-sky-400', state.turn === 'ai' && !state.gameOver);
+
+        renderCapturedList(el.aiCaptured, state.capturedByPlayer);
+        renderCapturedList(el.playerCaptured, state.capturedByAi);
+      }
+
+      function renderBoard() {
+        const isPortrait = state.activeOrientation === 'portrait';
+        const viewRows = isPortrait ? 8 : 4;
+        const viewCols = isPortrait ? 4 : 8;
+
+        el.boardSurface.innerHTML = '';
+
+        for (let vr = 0; vr < viewRows; vr++) {
+          for (let vc = 0; vc < viewCols; vc++) {
+            const r = isPortrait ? vc : vr;
+            const c = isPortrait ? vr : vc;
+            const piece = state.board[r][c];
+
+            const cell = document.createElement('div');
+            cell.className = 'board-cell';
+            if (vc === viewCols - 1) cell.classList.add('no-right');
+            if (vr === viewRows - 1) cell.classList.add('no-bottom');
+
+            if (state.lastMove) {
+              if (state.lastMove.fromR === r && state.lastMove.fromC === c) {
+                cell.classList.add('last-from');
+              }
+              if (state.lastMove.toR === r && state.lastMove.toC === c) {
+                cell.classList.add('last-to');
+              }
+            }
+
+            const target = state.legalTargets.find(t => t.r === r && t.c === c);
+            if (target) {
+              cell.classList.add(target.type === 'move' ? 'move-target' : 'capture-target');
+            }
+
+            if (piece) {
+              const pEl = document.createElement('div');
+              if (!piece.flipped) {
+                pEl.className = 'chess-piece face-down';
+              } else {
+                pEl.className = `chess-piece face-up ${piece.color}`;
+                const charEl = document.createElement('span');
+                charEl.className = 'chess-char';
+                charEl.textContent = piece.char;
+                pEl.appendChild(charEl);
+              }
+
+              if (state.selected && state.selected.r === r && state.selected.c === c) {
+                pEl.classList.add('selected');
+              }
+              if (state.justFlippedKey === `${r},${c}`) {
+                pEl.classList.add('just-flipped');
+              }
+              cell.appendChild(pEl);
+            }
+
+            cell.addEventListener('click', () => handleCellClick(r, c));
+            el.boardSurface.appendChild(cell);
+          }
+        }
+        state.justFlippedKey = null;
+      }
+
+      function renderAll() {
+        renderHUD();
+        renderBoard();
+      }
+
+      // ==================== 10. 事件綁定 ====================
+      el.diffBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.difficulty = btn.dataset.diff;
+          el.diffBtns.forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      el.orientBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.orientationMode = btn.dataset.orient;
+          syncOrientMenuButtons();
+          applyOrientationUI();
+        });
+      });
+
+      function toggleSound() {
+        state.soundEnabled = !state.soundEnabled;
+        syncSoundUI();
+      }
+
+      el.menuSoundBtn.addEventListener('click', toggleSound);
+      el.soundBtn.addEventListener('click', toggleSound);
+
+      el.startGameBtn.addEventListener('click', () => {
+        ensureAudioCtx();
+        startNewGame();
+      });
+
+      el.rotateBtn.addEventListener('click', toggleOrientationLive);
+      el.restartBtn.addEventListener('click', startNewGame);
+
+      function goHome() {
+        if (state.aiTimer) {
+          clearTimeout(state.aiTimer);
+          state.aiTimer = null;
+        }
+        state.aiThinking = false;
+        el.gameOverModal.classList.add('hidden');
+        el.gameOverModal.classList.remove('flex');
+        el.gameView.classList.add('hidden');
+        el.gameView.classList.remove('flex');
+        el.mainMenu.classList.remove('hidden');
+      }
+
+      el.homeBtn.addEventListener('click', goHome);
+      el.backHomeBtn.addEventListener('click', goHome);
+      el.playAgainBtn.addEventListener('click', startNewGame);
+
+      window.addEventListener('resize', () => {
+        if (state.orientationMode === 'auto' && !el.gameView.classList.contains('hidden')) {
+          const prev = state.activeOrientation;
+          applyOrientationUI();
+          if (prev !== state.activeOrientation) renderBoard();
+        }
+      });
+
+      // 初始化
+      syncSoundUI();
+      syncOrientMenuButtons();
+      applyOrientationUI();
+    });
+  </script>
+</body>
+</html>

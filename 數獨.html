@@ -1,0 +1,1329 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>經典數獨 Classic Sudoku</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --border: #cbd5e1;
+      --border-bold: #334155;
+      --cell-bg: #ffffff;
+      --cell-fixed-text: #0f172a;
+      --cell-user-text: #2563eb;
+      --cell-error-bg: #fee2e2;
+      --cell-error-text: #dc2626;
+      --cell-selected: #bfdbfe;
+      --cell-related: #eff6ff;
+      --cell-same-num: #fef08a;
+      --cell-same-num-text: #854d0e;
+      --danger: #ef4444;
+      --success: #16a34a;
+      --radius: 14px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 16px 12px 32px;
+    }
+
+    /* 通用隱藏 */
+    .hidden {
+      display: none !important;
+    }
+
+    /* ========== 主畫面 ========== */
+    #home-screen {
+      width: min(94vw, 520px);
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 36px 28px;
+      margin-top: 6vh;
+      text-align: center;
+    }
+
+    .brand-title {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 0 0 6px;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin: 0 0 28px;
+    }
+
+    .mode-group {
+      text-align: left;
+      margin-bottom: 22px;
+    }
+
+    .mode-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .mode-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mode-pill {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-pill.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .mode-pill:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      font-size: 0.8rem;
+    }
+
+    .difficulty-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .diff-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .diff-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .diff-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .start-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .start-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* ========== 遊戲畫面 ========== */
+    #game-screen {
+      width: min(94vw, 580px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .icon-btn.muted {
+      color: var(--text-muted);
+      background: #f8fafc;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .status-item span.val {
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      margin-left: 4px;
+    }
+
+    .status-item.mistakes span.val {
+      color: var(--danger);
+    }
+
+    #mode-banner {
+      text-align: center;
+      font-size: 0.88rem;
+      color: #854d0e;
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-weight: 600;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 數獨盤面 */
+    .board-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--border-bold);
+      padding: 3px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    #sudoku-board {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      background: var(--border-bold);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .cell {
+      background: var(--cell-bg);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.45rem, 5.2vw, 2.35rem);
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.1s ease;
+      color: var(--cell-user-text);
+    }
+
+    .cell.border-right-bold {
+      border-right: 2.5px solid var(--border-bold);
+    }
+
+    .cell.border-bottom-bold {
+      border-bottom: 2.5px solid var(--border-bold);
+    }
+
+    .cell.no-right {
+      border-right: none;
+    }
+
+    .cell.no-bottom {
+      border-bottom: none;
+    }
+
+    .cell.fixed {
+      color: var(--cell-fixed-text);
+      font-weight: 800;
+    }
+
+    .cell.related {
+      background: var(--cell-related);
+    }
+
+    .cell.same-number {
+      background: var(--cell-same-num);
+      color: var(--cell-same-num-text);
+    }
+
+    .cell.selected {
+      background: var(--cell-selected) !important;
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+      z-index: 2;
+    }
+
+    .cell.error {
+      background: var(--cell-error-bg) !important;
+      color: var(--cell-error-text) !important;
+    }
+
+    /* 筆記九宮格 */
+    .notes-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 2px;
+    }
+
+    .note-num {
+      font-size: clamp(0.55rem, 1.8vw, 0.85rem);
+      font-weight: 600;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .note-num.highlight-note {
+      color: #854d0e;
+      font-weight: 800;
+      background: #fde047;
+      border-radius: 3px;
+    }
+
+    /* 暫停遮罩 */
+    #pause-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 10;
+    }
+
+    #pause-overlay h2 {
+      margin: 0;
+      font-size: 1.6rem;
+    }
+
+    /* 工具列 */
+    .actions-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .action-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .action-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* 數字鍵盤 */
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 6px;
+    }
+
+    .num-btn {
+      aspect-ratio: 0.85 / 1;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      font-size: clamp(1.2rem, 4.2vw, 1.7rem);
+      font-weight: 800;
+      color: var(--primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.12s ease;
+      padding: 4px 0;
+    }
+
+    .num-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .num-btn.active-lock {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .num-btn.completed {
+      opacity: 0.4;
+      color: var(--text-muted);
+    }
+
+    .num-count {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .num-btn.active-lock .num-count {
+      color: #dbeafe;
+    }
+
+    /* 通關彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: min(92vw, 380px);
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+      color: var(--success);
+    }
+
+    .modal-stats {
+      margin: 16px 0 22px;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-around;
+      font-weight: 600;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .modal-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .modal-btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .modal-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .modal-btn.primary:hover {
+      background: var(--primary-hover);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 主畫面 -->
+  <section id="home-screen">
+    <h1 class="brand-title">經典數獨</h1>
+    <p class="brand-sub">Classic Sudoku・潔淨版單機網頁遊戲</p>
+
+    <div class="mode-group">
+      <span class="mode-label">遊戲模式</span>
+      <div class="mode-pills">
+        <button class="mode-pill active" data-mode="classic">經典數獨</button>
+        <button class="mode-pill" disabled title="日後可擴充">對角線 (預留)</button>
+        <button class="mode-pill" disabled title="日後可擴充">殺手 (預留)</button>
+      </div>
+    </div>
+
+    <div class="mode-group">
+      <span class="mode-label">選擇難度</span>
+      <div class="difficulty-list">
+        <button class="diff-btn active" data-diff="easy">簡單</button>
+        <button class="diff-btn" data-diff="medium">中等</button>
+        <button class="diff-btn" data-diff="hard">困難</button>
+      </div>
+    </div>
+
+    <button class="start-btn" id="btn-start-game">開始遊戲</button>
+  </section>
+
+  <!-- 遊戲主體 -->
+  <section id="game-screen" class="hidden">
+    <div class="top-bar">
+      <div class="top-left">
+        <button class="icon-btn" id="btn-back-home" title="回到主畫面">🏠 主畫面</button>
+        <button class="icon-btn" id="btn-new-game" title="重新開始新局">🔄 新局</button>
+      </div>
+      <div class="top-right">
+        <button class="icon-btn" id="btn-sound" title="切換音效">🔊 音效開</button>
+        <button class="icon-btn" id="btn-pause" title="暫停遊戲">⏸ 暫停</button>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-item">難度:<span class="val" id="label-diff">簡單</span></div>
+      <div class="status-item mistakes">錯誤:<span class="val" id="label-mistakes">0/3</span></div>
+      <div class="status-item">時間:<span class="val" id="label-timer">00:00</span></div>
+    </div>
+
+    <div id="mode-banner">提示：可先選數字連續填入空格，點擊盤面外空白處取消選取</div>
+
+    <div class="board-wrapper" id="board-wrapper">
+      <div id="sudoku-board"></div>
+      <div id="pause-overlay" class="hidden">
+        <h2>遊戲已暫停</h2>
+        <button class="modal-btn primary" id="btn-resume" style="min-width: 160px;">繼續遊戲</button>
+        <button class="modal-btn" id="btn-pause-home" style="min-width: 160px;">回到主畫面</button>
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <button class="action-btn" id="btn-undo"><span>↩</span><span>撤銷</span></button>
+      <button class="action-btn" id="btn-erase"><span>⌫</span><span>擦除</span></button>
+      <button class="action-btn" id="btn-notes"><span>✎</span><span>筆記:關</span></button>
+      <button class="action-btn" id="btn-hint"><span>💡</span><span>提示</span></button>
+    </div>
+
+    <div class="numpad" id="numpad"></div>
+  </section>
+
+  <!-- 通關彈窗 -->
+  <div id="win-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2>🎉 恭喜通關！</h2>
+      <p style="margin: 0; color: #64748b; font-size: 0.95rem;">你成功完成了這局數獨挑戰</p>
+      <div class="modal-stats">
+        <div>難度：<span id="win-diff">簡單</span></div>
+        <div>耗時：<span id="win-time">00:00</span></div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn primary" id="btn-win-again">再玩一局</button>
+        <button class="modal-btn" id="btn-win-home">回到主畫面</button>
+        <button class="modal-btn" id="btn-win-close">暫時不玩（留在畫面）</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================
+       音效引擎 (Web Audio API，離線可用)
+    ========================================= */
+    const SoundEngine = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      try {
+        const saved = localStorage.getItem('sudoku_sound');
+        if (saved !== null) enabled = saved === 'true';
+      } catch (e) {}
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.08, delay = 0) {
+        if (!enabled) return;
+        ensureContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          try { localStorage.setItem('sudoku_sound', String(enabled)); } catch (e) {}
+          if (enabled) playTone(523.25, 0.08, 'sine', 0.07);
+          return enabled;
+        },
+        click: () => playTone(440, 0.045, 'sine', 0.04),
+        input: () => playTone(587.33, 0.08, 'triangle', 0.07),
+        note: () => playTone(720, 0.04, 'sine', 0.035),
+        error: () => {
+          playTone(185, 0.14, 'sawtooth', 0.06);
+          playTone(145, 0.18, 'sawtooth', 0.05, 0.09);
+        },
+        erase: () => playTone(300, 0.06, 'sine', 0.05),
+        win: () => {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => playTone(n, 0.22, 'triangle', 0.09, i * 0.1));
+        }
+      };
+    })();
+
+    /* =========================================
+       數獨核心演算法 (確保唯一解)
+    ========================================= */
+    const SudokuEngine = (() => {
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function isValid(board, r, c, num) {
+        for (let i = 0; i < 9; i++) {
+          if (board[r][i] === num || board[i][c] === num) return false;
+        }
+        const br = Math.floor(r / 3) * 3;
+        const bc = Math.floor(c / 3) * 3;
+        for (let i = 0; i < 3; i++) {
+          for (let j = 0; j < 3; j++) {
+            if (board[br + i][bc + j] === num) return false;
+          }
+        }
+        return true;
+      }
+
+      function fillBoard(board) {
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            if (board[r][c] === 0) {
+              const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+              for (const num of nums) {
+                if (isValid(board, r, c, num)) {
+                  board[r][c] = num;
+                  if (fillBoard(board)) return true;
+                  board[r][c] = 0;
+                }
+              }
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      function countSolutions(board, limit = 2) {
+        let count = 0;
+        function solve() {
+          if (count >= limit) return;
+          for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+              if (board[r][c] === 0) {
+                for (let num = 1; num <= 9; num++) {
+                  if (isValid(board, r, c, num)) {
+                    board[r][c] = num;
+                    solve();
+                    board[r][c] = 0;
+                    if (count >= limit) return;
+                  }
+                }
+                return;
+              }
+            }
+          }
+          count++;
+        }
+        solve();
+        return count;
+      }
+
+      function generate(difficulty) {
+        const solution = Array.from({ length: 9 }, () => Array(9).fill(0));
+        fillBoard(solution);
+        const puzzle = solution.map(row => row.slice());
+
+        const targets = { easy: 36, medium: 46, hard: 52 };
+        let removeCount = targets[difficulty] || 40;
+        const positions = shuffle(Array.from({ length: 81 }, (_, i) => i));
+
+        for (const pos of positions) {
+          if (removeCount <= 0) break;
+          const r = Math.floor(pos / 9);
+          const c = pos % 9;
+          const backup = puzzle[r][c];
+          puzzle[r][c] = 0;
+          const copy = puzzle.map(row => row.slice());
+          if (countSolutions(copy, 2) !== 1) {
+            puzzle[r][c] = backup;
+          } else {
+            removeCount--;
+          }
+        }
+
+        return { puzzle, solution };
+      }
+
+      return { generate };
+    })();
+
+    /* =========================================
+       遊戲狀態
+    ========================================= */
+    const diffNames = { easy: '簡單', medium: '中等', hard: '困難' };
+
+    const state = {
+      difficulty: 'easy',
+      initialBoard: [],
+      board: [],
+      solution: [],
+      notes: [], // 9x9 array of Set
+      history: [],
+      selectedCell: null,      // { r, c }
+      activeNumber: null,      // 鎖定連填的數字 1..9
+      highlightedNumber: null, // 高亮查看的數字 1..9
+      notesMode: false,
+      mistakes: 0,
+      maxMistakes: 3,
+      seconds: 0,
+      timerId: null,
+      paused: false,
+      finished: false
+    };
+
+    /* =========================================
+       DOM 參照
+    ========================================= */
+    const homeScreen = document.getElementById('home-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const boardEl = document.getElementById('sudoku-board');
+    const numpadEl = document.getElementById('numpad');
+    const labelDiff = document.getElementById('label-diff');
+    const labelMistakes = document.getElementById('label-mistakes');
+    const labelTimer = document.getElementById('label-timer');
+    const modeBanner = document.getElementById('mode-banner');
+    const pauseOverlay = document.getElementById('pause-overlay');
+    const winModal = document.getElementById('win-modal');
+    const btnNotes = document.getElementById('btn-notes');
+    const btnSound = document.getElementById('btn-sound');
+
+    /* =========================================
+       計時與輔助函式
+    ========================================= */
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerId = setInterval(() => {
+        if (!state.paused && !state.finished) {
+          state.seconds++;
+          labelTimer.textContent = formatTime(state.seconds);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function updateSoundBtn() {
+      const on = SoundEngine.isEnabled();
+      btnSound.textContent = on ? '🔊 音效開' : '🔇 音效關';
+      btnSound.classList.toggle('muted', !on);
+    }
+
+    function pushHistory() {
+      state.history.push({
+        board: state.board.map(r => r.slice()),
+        notes: state.notes.map(r => r.map(s => new Set(s)))
+      });
+      if (state.history.length > 60) state.history.shift();
+    }
+
+    function clearRelatedNotes(r, c, num) {
+      for (let i = 0; i < 9; i++) {
+        state.notes[r][i].delete(num);
+        state.notes[i][c].delete(num);
+      }
+      const br = Math.floor(r / 3) * 3;
+      const bc = Math.floor(c / 3) * 3;
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 3; j++) {
+          state.notes[br + i][bc + j].delete(num);
+        }
+      }
+    }
+
+    function checkWin() {
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (state.board[r][c] !== state.solution[r][c]) return false;
+        }
+      }
+      return true;
+    }
+
+    function updateBanner() {
+      if (state.finished) {
+        modeBanner.textContent = '已完成本局！你可以再玩一局或回到主畫面。';
+      } else if (state.activeNumber !== null) {
+        modeBanner.textContent = state.notesMode
+          ? `筆記連填模式：已鎖定數字「${state.activeNumber}」，點空格切換候選筆記`
+          : `快速填數模式：已鎖定數字「${state.activeNumber}」，直接點空格即可填入`;
+      } else {
+        modeBanner.textContent = '提示：先選數字可連續填入空格；點盤面外空白處取消選取';
+      }
+    }
+
+    /* =========================================
+       開始新局 / 回到主畫面
+    ========================================= */
+    function startNewGame(diff = state.difficulty) {
+      state.difficulty = diff;
+      const { puzzle, solution } = SudokuEngine.generate(diff);
+      state.initialBoard = puzzle.map(r => r.slice());
+      state.board = puzzle.map(r => r.slice());
+      state.solution = solution;
+      state.notes = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
+      state.history = [];
+      state.selectedCell = null;
+      state.activeNumber = null;
+      state.highlightedNumber = null;
+      state.notesMode = false;
+      state.mistakes = 0;
+      state.seconds = 0;
+      state.paused = false;
+      state.finished = false;
+
+      labelDiff.textContent = diffNames[diff];
+      labelMistakes.textContent = `0/${state.maxMistakes}`;
+      labelTimer.textContent = '00:00';
+      pauseOverlay.classList.add('hidden');
+      winModal.classList.add('hidden');
+      homeScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+
+      btnNotes.classList.remove('active');
+      btnNotes.innerHTML = '<span>✎</span><span>筆記:關</span>';
+
+      render();
+      startTimer();
+    }
+
+    function goHome() {
+      stopTimer();
+      winModal.classList.add('hidden');
+      pauseOverlay.classList.add('hidden');
+      gameScreen.classList.add('hidden');
+      homeScreen.classList.remove('hidden');
+    }
+
+    /* =========================================
+       填入數字邏輯
+    ========================================= */
+    function applyNumberToCell(r, c, num) {
+      if (state.paused || state.finished) return;
+      if (state.initialBoard[r][c] !== 0) return;
+
+      // 已經填對的格子防誤覆蓋
+      if (state.board[r][c] === state.solution[r][c]) return;
+
+      if (state.notesMode) {
+        pushHistory();
+        if (state.board[r][c] !== 0) state.board[r][c] = 0;
+        if (state.notes[r][c].has(num)) {
+          state.notes[r][c].delete(num);
+        } else {
+          state.notes[r][c].add(num);
+        }
+        SoundEngine.note();
+        render();
+        return;
+      }
+
+      pushHistory();
+      state.board[r][c] = num;
+      state.notes[r][c].clear();
+
+      if (num === state.solution[r][c]) {
+        clearRelatedNotes(r, c, num);
+        state.highlightedNumber = num;
+        SoundEngine.input();
+        if (checkWin()) {
+          state.finished = true;
+          stopTimer();
+          SoundEngine.win();
+          document.getElementById('win-diff').textContent = diffNames[state.difficulty];
+          document.getElementById('win-time').textContent = formatTime(state.seconds);
+          winModal.classList.remove('hidden');
+        }
+      } else {
+        state.mistakes++;
+        labelMistakes.textContent = `${state.mistakes}/${state.maxMistakes}`;
+        SoundEngine.error();
+      }
+      render();
+    }
+
+    /* =========================================
+       渲染盤面與數字鍵盤
+    ========================================= */
+    function render() {
+      // 1. 盤面
+      boardEl.innerHTML = '';
+      const sel = state.selectedCell;
+      const hiNum = state.activeNumber !== null ? state.activeNumber : state.highlightedNumber;
+
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          if (c === 2 || c === 5) cell.classList.add('border-right-bold');
+          if (r === 2 || r === 5) cell.classList.add('border-bottom-bold');
+          if (c === 8) cell.classList.add('no-right');
+          if (r === 8) cell.classList.add('no-bottom');
+
+          const val = state.board[r][c];
+          const isFixed = state.initialBoard[r][c] !== 0;
+          if (isFixed) cell.classList.add('fixed');
+
+          const isSelected = sel && sel.r === r && sel.c === c;
+          if (isSelected) cell.classList.add('selected');
+
+          if (sel && !isSelected) {
+            const sameBox = Math.floor(r / 3) === Math.floor(sel.r / 3) && Math.floor(c / 3) === Math.floor(sel.c / 3);
+            if (r === sel.r || c === sel.c || sameBox) {
+              cell.classList.add('related');
+            }
+          }
+
+          if (val !== 0 && hiNum !== null && val === hiNum) {
+            cell.classList.add('same-number');
+          }
+
+          if (val !== 0 && !isFixed && val !== state.solution[r][c]) {
+            cell.classList.add('error');
+          }
+
+          if (val !== 0) {
+            cell.textContent = val;
+          } else if (state.notes[r][c].size > 0) {
+            const ng = document.createElement('div');
+            ng.className = 'notes-grid';
+            for (let n = 1; n <= 9; n++) {
+              const nd = document.createElement('div');
+              nd.className = 'note-num';
+              if (state.notes[r][c].has(n)) {
+                nd.textContent = n;
+                if (hiNum === n) nd.classList.add('highlight-note');
+              }
+              ng.appendChild(nd);
+            }
+            cell.appendChild(ng);
+          }
+
+          cell.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (state.paused || state.finished) return;
+
+            const currentVal = state.board[r][c];
+            const isCorrectFixedOrUser = currentVal !== 0 && currentVal === state.solution[r][c];
+
+            // 先選數字模式：點空格直接填入（維持鎖定）
+            if (state.activeNumber !== null && !isCorrectFixedOrUser) {
+              state.selectedCell = { r, c };
+              applyNumberToCell(r, c, state.activeNumber);
+              return;
+            }
+
+            // 點到已填對的數字格：切換高亮並鎖定該數字
+            if (isCorrectFixedOrUser) {
+              state.selectedCell = { r, c };
+              state.activeNumber = currentVal;
+              state.highlightedNumber = currentVal;
+              SoundEngine.click();
+              render();
+              return;
+            }
+
+            // 一般點選空格
+            state.selectedCell = { r, c };
+            SoundEngine.click();
+            render();
+          });
+
+          boardEl.appendChild(cell);
+        }
+      }
+
+      // 2. 數字鍵盤
+      numpadEl.innerHTML = '';
+      for (let n = 1; n <= 9; n++) {
+        let correctCount = 0;
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            if (state.board[r][c] === n && state.board[r][c] === state.solution[r][c]) {
+              correctCount++;
+            }
+          }
+        }
+        const remain = 9 - correctCount;
+
+        const btn = document.createElement('button');
+        btn.className = 'num-btn';
+        if (state.activeNumber === n) btn.classList.add('active-lock');
+        if (remain === 0) btn.classList.add('completed');
+
+        btn.innerHTML = `<span>${n}</span><span class="num-count">${remain > 0 ? remain : '✓'}</span>`;
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (state.paused || state.finished) return;
+
+          const selCell = state.selectedCell;
+          const canFillSelected =
+            selCell &&
+            state.initialBoard[selCell.r][selCell.c] === 0 &&
+            state.board[selCell.r][selCell.c] !== state.solution[selCell.r][selCell.c];
+
+          if (canFillSelected && state.activeNumber === null) {
+            applyNumberToCell(selCell.r, selCell.c, n);
+            return;
+          }
+
+          // 切換鎖定數字
+          if (state.activeNumber === n) {
+            state.activeNumber = null;
+            state.highlightedNumber = null;
+          } else {
+            state.activeNumber = n;
+            state.highlightedNumber = n;
+          }
+          SoundEngine.click();
+          render();
+        });
+
+        numpadEl.appendChild(btn);
+      }
+
+      updateBanner();
+    }
+
+    /* =========================================
+       事件綁定
+    ========================================= */
+    // 主畫面難度選擇
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.difficulty = btn.dataset.diff;
+        SoundEngine.click();
+      });
+    });
+
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      SoundEngine.click();
+      startNewGame(state.difficulty);
+    });
+
+    document.getElementById('btn-back-home').addEventListener('click', () => {
+      SoundEngine.click();
+      goHome();
+    });
+
+    document.getElementById('btn-pause-home').addEventListener('click', () => {
+      SoundEngine.click();
+      goHome();
+    });
+
+    document.getElementById('btn-new-game').addEventListener('click', () => {
+      SoundEngine.click();
+      startNewGame(state.difficulty);
+    });
+
+    btnSound.addEventListener('click', () => {
+      SoundEngine.toggle();
+      updateSoundBtn();
+    });
+
+    document.getElementById('btn-pause').addEventListener('click', () => {
+      if (state.finished) return;
+      state.paused = !state.paused;
+      pauseOverlay.classList.toggle('hidden', !state.paused);
+      SoundEngine.click();
+    });
+
+    document.getElementById('btn-resume').addEventListener('click', () => {
+      state.paused = false;
+      pauseOverlay.classList.add('hidden');
+      SoundEngine.click();
+    });
+
+    document.getElementById('btn-undo').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (state.paused || state.finished || state.history.length === 0) return;
+      const prev = state.history.pop();
+      state.board = prev.board;
+      state.notes = prev.notes;
+      SoundEngine.erase();
+      render();
+    });
+
+    document.getElementById('btn-erase').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (state.paused || state.finished || !state.selectedCell) return;
+      const { r, c } = state.selectedCell;
+      if (state.initialBoard[r][c] !== 0) return;
+      pushHistory();
+      state.board[r][c] = 0;
+      state.notes[r][c].clear();
+      SoundEngine.erase();
+      render();
+    });
+
+    btnNotes.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.notesMode = !state.notesMode;
+      btnNotes.classList.toggle('active', state.notesMode);
+      btnNotes.innerHTML = `<span>✎</span><span>筆記:${state.notesMode ? '開' : '關'}</span>`;
+      SoundEngine.click();
+      updateBanner();
+    });
+
+    document.getElementById('btn-hint').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (state.paused || state.finished) return;
+      let target = state.selectedCell;
+      if (!target || state.board[target.r][target.c] === state.solution[target.r][target.c]) {
+        const empties = [];
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            if (state.board[r][c] !== state.solution[r][c]) empties.push({ r, c });
+          }
+        }
+        if (empties.length === 0) return;
+        target = empties[Math.floor(Math.random() * empties.length)];
+      }
+      state.selectedCell = target;
+      const wasNotes = state.notesMode;
+      state.notesMode = false;
+      applyNumberToCell(target.r, target.c, state.solution[target.r][target.c]);
+      state.notesMode = wasNotes;
+    });
+
+    // 通關彈窗按鈕
+    document.getElementById('btn-win-again').addEventListener('click', () => {
+      SoundEngine.click();
+      startNewGame(state.difficulty);
+    });
+    document.getElementById('btn-win-home').addEventListener('click', () => {
+      SoundEngine.click();
+      goHome();
+    });
+    document.getElementById('btn-win-close').addEventListener('click', () => {
+      SoundEngine.click();
+      winModal.classList.add('hidden');
+    });
+
+    // 點擊盤面外空白處取消選取與鎖定
+    document.addEventListener('click', (e) => {
+      if (gameScreen.classList.contains('hidden')) return;
+      const insideBoard = e.target.closest('#board-wrapper');
+      const insideNumpad = e.target.closest('#numpad');
+      const insideActions = e.target.closest('.actions-bar');
+      const insideTop = e.target.closest('.top-bar');
+      const insideModal = e.target.closest('#win-modal');
+      if (!insideBoard && !insideNumpad && !insideActions && !insideTop && !insideModal) {
+        if (state.selectedCell !== null || state.activeNumber !== null || state.highlightedNumber !== null) {
+          state.selectedCell = null;
+          state.activeNumber = null;
+          state.highlightedNumber = null;
+          render();
+        }
+      }
+    });
+
+    // 鍵盤操作
+    document.addEventListener('keydown', (e) => {
+      if (gameScreen.classList.contains('hidden') || state.paused) return;
+      if (e.key === 'Escape') {
+        state.selectedCell = null;
+        state.activeNumber = null;
+        state.highlightedNumber = null;
+        render();
+        return;
+      }
+      if (e.key >= '1' && e.key <= '9') {
+        const num = Number(e.key);
+        if (state.selectedCell) {
+          applyNumberToCell(state.selectedCell.r, state.selectedCell.c, num);
+        } else {
+          state.activeNumber = state.activeNumber === num ? null : num;
+          state.highlightedNumber = state.activeNumber;
+          SoundEngine.click();
+          render();
+        }
+        return;
+      }
+      if (e.key === 'Backspace' || e.key === 'Delete') {
+        document.getElementById('btn-erase').click();
+        return;
+      }
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        let { r, c } = state.selectedCell || { r: 0, c: 0 };
+        if (e.key === 'ArrowUp') r = (r + 8) % 9;
+        if (e.key === 'ArrowDown') r = (r + 1) % 9;
+        if (e.key === 'ArrowLeft') c = (c + 8) % 9;
+        if (e.key === 'ArrowRight') c = (c + 1) % 9;
+        state.selectedCell = { r, c };
+        SoundEngine.click();
+        render();
+      }
+    });
+
+    // 初始化音效按鈕狀態
+    updateSoundBtn();
+  </script>
+</body>
+</html>
